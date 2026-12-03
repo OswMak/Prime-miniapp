@@ -88,10 +88,117 @@
       white-space:nowrap;max-width:90vw;
     }
     .toast.show {opacity:1;}
+    [hidden] { display:none !important; }
+
+.login-screen {
+  max-width:420px;
+  margin:0 auto;
+  min-height:100vh;
+  padding:55px 22px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.login-logo {
+  text-align:center;
+  margin-bottom:35px;
+}
+.login-logo .mark {
+  margin:0 auto 14px;
+  width:65px;
+  height:65px;
+  font-size:36px;
+}
+.login-logo h1 {
+  font-size:32px;
+  margin:0;
+}
+.login-card {
+  background:linear-gradient(145deg,#1b0d2a,#100819);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:23px;
+}
+.login-card label {
+  display:block;
+  color:#cbb5df;
+  font-size:12px;
+  margin:16px 0 7px;
+}
+.login-card input {
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#090012;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+.login-card input:focus {
+  border-color:var(--magenta);
+}
+.login-submit {
+  width:100%;
+  border:0;
+  border-radius:13px;
+  padding:15px;
+  margin-top:22px;
+  color:white;
+  font-weight:800;
+  background:linear-gradient(100deg,var(--purple),var(--magenta));
+}
+.login-error {
+  color:#ff9292;
+  font-size:12px;
+  margin-top:13px;
+  line-height:1.4;
+}
+.login-help {
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
+  margin-top:17px;
+}
   </style>
 </head>
 <body>
-  <main class="app">
+  <section class="login-screen" id="loginScreen">
+  <div class="login-logo">
+    <div class="mark">P</div>
+    <h1>Prime</h1>
+    <p class="sub">Your redituable shop.</p>
+  </div>
+
+  <div class="login-card">
+    <div class="eyebrow">Welcome back</div>
+    <h2>Iniciar sesión</h2>
+    <p class="sub">Introduce tus credenciales de Prime.</p>
+
+    <form id="loginForm">
+      <label for="username">Usuario</label>
+      <input id="username" autocomplete="username"
+        placeholder="PRM-XXXXXXXX" required maxlength="40">
+
+      <label for="password">Contraseña</label>
+      <input id="password" type="password"
+        autocomplete="current-password"
+        placeholder="Tu contraseña" required maxlength="100">
+
+      <button class="login-submit" id="loginButton" type="submit">
+        ENTRAR A PRIME
+      </button>
+
+      <div class="login-error" id="loginError" role="alert"></div>
+    </form>
+  </div>
+
+  <p class="login-help">
+    ¿No tienes credenciales? Abre nuestro bot de Telegram
+    y escribe /keygenerator.
+  </p>
+</section>
+  <main class="app" id="mainApp" hidden>
     <header>
       <div class="brand">
         <div class="mark">P</div>
@@ -155,7 +262,7 @@
     </div>
   </main>
 
-  <nav>
+  <nav id="mainNav" hidden>
     <div class="nav-inner">
       <button class="nav-btn active" onclick="onTab('inicio',this)"><span>⌂</span>Inicio</button>
       <button class="nav-btn" onclick="onTab('mercado',this)"><span>⌁</span>Mercado</button>
@@ -166,13 +273,133 @@
   <div id="toast" class="toast">Botón de ejemplo: conecta aquí tu función.</div>
 
   <script>
-    // Telegram Mini Apps: inicialización básica.
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      // Datos disponibles: tg.initData (validar siempre en tu backend)
-      // Usuario de Telegram, si está disponible: tg.initDataUnsafe?.user
+    
+const API_URL =
+  "https://wandering-thunder-5b86.makirzamoranos.workers.dev";
+
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const loginScreen = document.getElementById("loginScreen");
+const mainApp = document.getElementById("mainApp");
+const mainNav = document.getElementById("mainNav");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const loginButton = document.getElementById("loginButton");
+
+function showApp() {
+  loginScreen.hidden = true;
+  mainApp.hidden = false;
+  mainNav.hidden = false;
+}
+
+function showLogin() {
+  mainApp.hidden = true;
+  mainNav.hidden = true;
+  loginScreen.hidden = false;
+}
+
+async function verifySavedSession() {
+  const token = sessionStorage.getItem("prime_session");
+
+  if (!token) {
+    showLogin();
+    return;
+  }
+
+  try {
+    const response = await fetch(API_URL + "/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token })
+    });
+
+    const result = await response.json();
+
+    if (response.ok && result.ok) {
+      showApp();
+    } else {
+      sessionStorage.removeItem("prime_session");
+      showLogin();
+    }
+  } catch {
+    showLogin();
+    loginError.textContent =
+      "No se pudo conectar. Comprueba tu conexión e inténtalo nuevamente.";
+  }
+}
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  loginError.textContent = "";
+  loginButton.disabled = true;
+  loginButton.textContent = "VERIFICANDO...";
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    const response = await fetch(API_URL + "/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      loginError.textContent =
+        result.error || "Usuario o contraseña incorrectos.";
+      return;
+    }
+
+    sessionStorage.setItem("prime_session", result.token);
+    document.getElementById("password").value = "";
+    showApp();
+
+  } catch {
+    loginError.textContent =
+      "No se pudo conectar con Prime. Inténtalo nuevamente.";
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "ENTRAR A PRIME";
+  }
+});
+
+function onAction(action) {
+  console.log("Acción seleccionada:", action);
+  showToast("Acción '" + action + "': agrega aquí tu función.");
+}
+
+function onTab(tab, button) {
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  console.log("Pestaña seleccionada:", tab);
+  showToast("Pestaña '" + tab + "': agrega aquí tu contenido.");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2200);
+}
+
+verifySavedSession();
+
     }
 
     // EDITA esta función para asignar acciones a los botones principales.
