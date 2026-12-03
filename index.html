@@ -90,6 +90,24 @@
     .toast.show {opacity:1;}
     [hidden] { display:none !important; }
 
+    .wallet-panel{margin:18px 0 24px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#211035,#100819)}
+    .wallet-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .wallet-balance{font-size:30px;font-weight:850;letter-spacing:-1px;margin:8px 0 3px;overflow-wrap:anywhere}
+    .wallet-muted{color:var(--muted);font-size:11px;line-height:1.5}
+    .wallet-panel label{display:block;color:#cbb5df;font-size:12px;margin:13px 0 6px}
+    .wallet-panel input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#090012;color:white;outline:none;font:inherit;font-size:13px}
+    .wallet-panel button{border:0;border-radius:11px;padding:11px 14px;color:white;font-weight:800;background:linear-gradient(100deg,var(--purple),var(--magenta));margin-top:10px}
+    .wallet-panel button.secondary{background:#29133d;border:1px solid var(--line)}
+    .wallet-panel button:disabled{opacity:.55;cursor:not-allowed}
+    .wallet-message{font-size:12px;line-height:1.5;margin-top:9px;color:#d9c7ed;overflow-wrap:anywhere}
+    .wallet-detail{padding:11px;margin-top:10px;background:#0b0613;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+    .wallet-detail strong{display:block;font-size:12px;margin:5px 0}
+    .wallet-history{display:grid;gap:8px;margin-top:10px}
+    .wallet-history-item{padding:11px;border:1px solid var(--line);border-radius:12px;background:#100819;font-size:11px;overflow-wrap:anywhere}
+    .wallet-history-item strong{display:block;font-size:12px;margin-bottom:4px}
+    .wallet-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .wallet-section-title{font-size:13px;margin:18px 0 8px}
+
 .login-screen {
   max-width:420px;
   margin:0 auto;
@@ -207,6 +225,39 @@
       <div class="status">● MINI APP</div>
     </header>
 
+    <section class="wallet-panel" aria-label="Billetera PRIME">
+      <div class="wallet-top">
+        <div>
+          <div class="eyebrow">Mi billetera</div>
+          <div class="wallet-balance" id="walletBalance">0.00000000 PRM</div>
+          <div class="wallet-muted" id="walletProfile">Cargando cuenta...</div>
+        </div>
+        <div class="status">1 LTC = 1 PRM</div>
+      </div>
+      <h3 class="wallet-section-title">Solicitar recarga Litecoin</h3>
+      <p class="wallet-muted">La conversión es fija 1:1. La recarga se acredita después de 6 confirmaciones y aprobación administrativa.</p>
+      <form id="depositCreateForm">
+        <label for="depositAmount">Cantidad a depositar (LTC)</label>
+        <input id="depositAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Ej. 1.67" required>
+        <button id="createDepositButton" type="submit">CREAR SOLICITUD</button>
+      </form>
+      <div id="depositMessage" class="wallet-message" role="status"></div>
+      <div id="depositInstructions" class="wallet-detail" hidden>
+        <div class="wallet-muted">Envía exactamente esta cantidad a la dirección indicada:</div>
+        <strong id="depositExactAmount"></strong>
+        <div class="wallet-muted">Dirección pública LTC</div>
+        <strong id="depositAddress"></strong>
+        <button class="secondary" id="copyDepositAddress" type="button">COPIAR DIRECCIÓN</button>
+        <label for="depositTxid">TXID de la transferencia</label>
+        <input id="depositTxid" autocomplete="off" placeholder="Pega el TXID de 64 caracteres">
+        <button id="submitDepositButton" type="button">ENVIAR TXID PARA VERIFICAR</button>
+      </div>
+      <h3 class="wallet-section-title">Mis recargas</h3>
+      <div id="depositHistory" class="wallet-history"><div class="wallet-muted">Cargando...</div></div>
+      <h3 class="wallet-section-title">Movimientos PRM</h3>
+      <div id="ledgerHistory" class="wallet-history"><div class="wallet-muted">Cargando...</div></div>
+    </section>
+
     <div class="eyebrow">Welcome to Prime</div>
     <h1>Your redituable<br>CC's shop.</h1>
     <p class="sub">look arround over a lot of discounts, promos & packages.</p>
@@ -274,15 +325,9 @@
 
   <script>
     
-const API_URL =
-  "https://wandering-thunder-5b86.makirzamoranos.workers.dev";
-
+const API_URL = "https://wandering-thunder-5b86.makirzamoranos.workers.dev";
 const tg = window.Telegram?.WebApp;
-
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
+if (tg) { tg.ready(); tg.expand(); }
 
 const loginScreen = document.getElementById("loginScreen");
 const mainApp = document.getElementById("mainApp");
@@ -290,138 +335,188 @@ const mainNav = document.getElementById("mainNav");
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 const loginButton = document.getElementById("loginButton");
+let profileData = null;
+let activeDepositId = null;
 
 function showApp() {
   loginScreen.hidden = true;
   mainApp.hidden = false;
   mainNav.hidden = false;
+  loadAccountData();
 }
-
 function showLogin() {
   mainApp.hidden = true;
   mainNav.hidden = true;
   loginScreen.hidden = false;
 }
-
+function sessionToken() { return sessionStorage.getItem("prime_session"); }
+async function api(path, data = {}) {
+  const response = await fetch(API_URL + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...data, token: sessionToken() })
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo completar la solicitud.");
+  return result;
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function formatPrm(value) {
+  return Number(value || 0).toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 8 });
+}
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("es-MX");
+}
 async function verifySavedSession() {
-  const token = sessionStorage.getItem("prime_session");
-
-  if (!token) {
-    showLogin();
-    return;
-  }
-
+  const token = sessionToken();
+  if (!token) { showLogin(); return; }
   try {
     const response = await fetch(API_URL + "/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token })
     });
-
     const result = await response.json();
-
-    if (response.ok && result.ok) {
-      showApp();
-    } else {
-      sessionStorage.removeItem("prime_session");
-      showLogin();
-    }
+    if (response.ok && result.ok) showApp();
+    else { sessionStorage.removeItem("prime_session"); showLogin(); }
   } catch {
     showLogin();
-    loginError.textContent =
-      "No se pudo conectar. Comprueba tu conexión e inténtalo nuevamente.";
+    loginError.textContent = "No se pudo conectar. Comprueba tu conexión e inténtalo nuevamente.";
   }
 }
-
+async function loadAccountData() {
+  try {
+    const data = await api("/me");
+    profileData = data;
+    document.getElementById("walletBalance").textContent = formatPrm(data.balance) + " PRM";
+    const u = data.user || {};
+    document.getElementById("walletProfile").textContent = `${u.username || "Cuenta PRIME"} · ${u.telegram_username ? "@" + u.telegram_username : "Telegram ID " + (u.telegram_id || "")}`;
+    renderDeposits(data.deposits || []);
+    renderLedger(data.ledger || []);
+  } catch (error) {
+    if (/Sesión|desactivada/i.test(error.message)) {
+      sessionStorage.removeItem("prime_session");
+      showLogin();
+      loginError.textContent = error.message;
+    } else {
+      document.getElementById("walletProfile").textContent = error.message;
+    }
+  }
+}
+function renderDeposits(items) {
+  const host = document.getElementById("depositHistory");
+  if (!items.length) { host.innerHTML = '<div class="wallet-muted">Todavía no tienes recargas.</div>'; return; }
+  host.innerHTML = items.map(d => {
+    const ltc = (Number(d.ltc_sats || 0) / 1e8).toFixed(8);
+    const prm = formatPrm(Number(d.prm_units || 0) / 1e8);
+    const canContinue = ["awaiting_tx", "verification_error"].includes(d.status);
+    return `<div class="wallet-history-item"><div class="wallet-row"><strong>${ltc} LTC → ${prm} PRM</strong><span>${escapeHtml(d.status)}</span></div><div class="wallet-muted">${escapeHtml(formatDate(d.created_at))} · ${Number(d.confirmations || 0)}/6 confirmaciones</div>${d.txid ? `<div class="wallet-muted">TXID: ${escapeHtml(d.txid)}</div>` : ""}${canContinue ? `<button class="secondary" type="button" data-continue-deposit="${escapeHtml(d.id)}">Continuar solicitud</button>` : ""}</div>`;
+  }).join("");
+  host.querySelectorAll("[data-continue-deposit]").forEach(button => button.addEventListener("click", () => continueDeposit(button.dataset.continueDeposit)));
+}
+function renderLedger(items) {
+  const host = document.getElementById("ledgerHistory");
+  if (!items.length) { host.innerHTML = '<div class="wallet-muted">Todavía no hay movimientos.</div>'; return; }
+  host.innerHTML = items.map(item => {
+    const amount = Number(item.amount_units || 0) / 1e8;
+    const sign = amount > 0 ? "+" : "";
+    return `<div class="wallet-history-item"><div class="wallet-row"><strong>${escapeHtml(item.description || item.kind)}</strong><strong>${sign}${formatPrm(amount)} PRM</strong></div><div class="wallet-muted">Saldo posterior: ${formatPrm(Number(item.balance_after_units || 0) / 1e8)} PRM · ${escapeHtml(formatDate(item.created_at))}</div></div>`;
+  }).join("");
+}
+function continueDeposit(id) {
+  const deposit = (profileData?.deposits || []).find(item => item.id === id);
+  if (!deposit) return;
+  activeDepositId = deposit.id;
+  document.getElementById("depositExactAmount").textContent = (Number(deposit.ltc_sats) / 1e8).toFixed(8) + " LTC · recibirás " + formatPrm(Number(deposit.prm_units) / 1e8) + " PRM";
+  document.getElementById("depositAddress").textContent = deposit.address_snapshot;
+  document.getElementById("depositTxid").value = deposit.txid || "";
+  document.getElementById("depositInstructions").hidden = false;
+  document.getElementById("depositMessage").textContent = "Solicitud seleccionada. Envía el importe exacto y después registra el TXID.";
+  document.getElementById("depositInstructions").scrollIntoView({ behavior: "smooth", block: "center" });
+}
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
-
   loginError.textContent = "";
   loginButton.disabled = true;
   loginButton.textContent = "VERIFICANDO...";
-
   const username = document.getElementById("username").value.trim();
   const password = document.getElementById("password").value;
-
   try {
     const response = await fetch(API_URL + "/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password })
     });
-
     const result = await response.json();
-
-    if (!response.ok || !result.ok) {
-      loginError.textContent =
-        result.error || "Usuario o contraseña incorrectos.";
-      return;
-    }
-
+    if (!response.ok || !result.ok) throw new Error(result.error || "Usuario o contraseña incorrectos.");
     sessionStorage.setItem("prime_session", result.token);
     document.getElementById("password").value = "";
     showApp();
-
-  } catch {
-    loginError.textContent =
-      "No se pudo conectar con Prime. Inténtalo nuevamente.";
+  } catch (error) {
+    loginError.textContent = error.message || "No se pudo conectar con Prime.";
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "ENTRAR A PRIME";
   }
 });
 
+document.getElementById("depositCreateForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("createDepositButton");
+  const message = document.getElementById("depositMessage");
+  button.disabled = true; message.textContent = "Creando solicitud...";
+  try {
+    const result = await api("/deposit/create", { amount: document.getElementById("depositAmount").value.trim() });
+    activeDepositId = result.deposit.id;
+    document.getElementById("depositExactAmount").textContent = result.deposit.ltc + " LTC · recibirás " + result.deposit.prm + " PRM";
+    document.getElementById("depositAddress").textContent = result.deposit.address;
+    document.getElementById("depositTxid").value = "";
+    document.getElementById("depositInstructions").hidden = false;
+    message.textContent = "Solicitud creada. Envía exactamente el importe indicado.";
+    await loadAccountData();
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("submitDepositButton").addEventListener("click", async () => {
+  const txid = document.getElementById("depositTxid").value.trim();
+  const message = document.getElementById("depositMessage");
+  if (!activeDepositId) { message.textContent = "Selecciona o crea primero una solicitud."; return; }
+  const button = document.getElementById("submitDepositButton");
+  button.disabled = true; message.textContent = "Verificando TXID en Litecoin...";
+  try {
+    const result = await api("/deposit/submit", { depositId: activeDepositId, txid });
+    message.textContent = result.message || `Estado: ${result.status} · ${result.confirmations}/6 confirmaciones.`;
+    await loadAccountData();
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("copyDepositAddress").addEventListener("click", async () => {
+  const address = document.getElementById("depositAddress").textContent;
+  try { await navigator.clipboard.writeText(address); showToast("Dirección LTC copiada."); }
+  catch { showToast("No se pudo copiar automáticamente. Selecciona la dirección."); }
+});
 function onAction(action) {
-  console.log("Acción seleccionada:", action);
-  showToast("Acción '" + action + "': agrega aquí tu función.");
+  if (action === "Catalog") showToast("El catálogo todavía requiere implementación.");
+  else showToast("La sección " + action + " todavía requiere contenido.");
 }
-
 function onTab(tab, button) {
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.remove("active");
-  });
-
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   button.classList.add("active");
-  console.log("Pestaña seleccionada:", tab);
-  showToast("Pestaña '" + tab + "': agrega aquí tu contenido.");
+  if (tab === "actividad") document.getElementById("ledgerHistory").scrollIntoView({ behavior: "smooth", block: "center" });
+  else if (tab === "perfil") document.getElementById("walletProfile").scrollIntoView({ behavior: "smooth", block: "center" });
+  else if (tab === "inicio") document.getElementById("mainApp").scrollTo({ top: 0, behavior: "smooth" });
+  else showToast("La sección de mercado todavía muestra datos de ejemplo.");
 }
-
 function showToast(message) {
   const toast = document.getElementById("toast");
   toast.textContent = message;
   toast.classList.add("show");
-
   clearTimeout(window.toastTimer);
-
-  window.toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2200);
+  window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
-
 verifySavedSession();
-
-    // EDITA esta función para asignar acciones a los botones principales.
-    function onAction(action) {
-      console.log("Acción seleccionada:", action);
-      showToast("Acción '" + action + "': agrega aquí tu función.");
-      // Ejemplo: if (action === "mercado") { ... }
-    }
-
-    // EDITA esta función para cambiar la navegación inferior.
-    function onTab(tab, button) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      button.classList.add("active");
-      console.log("Pestaña seleccionada:", tab);
-      showToast("Pestaña '" + tab + "': agrega aquí tu contenido.");
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
-    }
   </script>
 </body>
 </html>
