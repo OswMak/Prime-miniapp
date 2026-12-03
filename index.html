@@ -90,23 +90,19 @@
     .toast.show {opacity:1;}
     [hidden] { display:none !important; }
 
-    .wallet-panel{margin:18px 0 24px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#211035,#100819)}
-    .wallet-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-    .wallet-balance{font-size:30px;font-weight:850;letter-spacing:-1px;margin:8px 0 3px;overflow-wrap:anywhere}
-    .wallet-muted{color:var(--muted);font-size:11px;line-height:1.5}
-    .wallet-panel label{display:block;color:#cbb5df;font-size:12px;margin:13px 0 6px}
-    .wallet-panel input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#090012;color:white;outline:none;font:inherit;font-size:13px}
-    .wallet-panel button{border:0;border-radius:11px;padding:11px 14px;color:white;font-weight:800;background:linear-gradient(100deg,var(--purple),var(--magenta));margin-top:10px}
-    .wallet-panel button.secondary{background:#29133d;border:1px solid var(--line)}
-    .wallet-panel button:disabled{opacity:.55;cursor:not-allowed}
-    .wallet-message{font-size:12px;line-height:1.5;margin-top:9px;color:#d9c7ed;overflow-wrap:anywhere}
-    .wallet-detail{padding:11px;margin-top:10px;background:#0b0613;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
-    .wallet-detail strong{display:block;font-size:12px;margin:5px 0}
-    .wallet-history{display:grid;gap:8px;margin-top:10px}
-    .wallet-history-item{padding:11px;border:1px solid var(--line);border-radius:12px;background:#100819;font-size:11px;overflow-wrap:anywhere}
-    .wallet-history-item strong{display:block;font-size:12px;margin-bottom:4px}
-    .wallet-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-    .wallet-section-title{font-size:13px;margin:18px 0 8px}
+    .panel-wallet {background:linear-gradient(145deg,#1b0d2a,#100819);border:1px solid var(--line);border-radius:19px;padding:16px;margin:15px 0;}
+    .panel-wallet label {display:block;color:#cbb5df;font-size:12px;margin:13px 0 6px;}
+    .panel-wallet input {width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#090012;color:white;font:inherit;font-size:13px;}
+    .login-submit {width:100%;border:0;border-radius:12px;padding:14px;margin-top:13px;color:white;font-weight:800;background:linear-gradient(100deg,var(--purple),var(--magenta));}
+    .wallet-note {display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:10px;white-space:pre-wrap;}
+    .deposit-box {margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#0c0614;overflow-wrap:anywhere;font-size:12px;}
+    .address-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px;background:#160b22;border-radius:9px;}
+    .address-line code {flex:1;overflow-wrap:anywhere;color:#e7c8ff;font-size:11px;}
+    .copy-btn {border:1px solid var(--line);background:#29133d;color:#fff;border-radius:9px;padding:8px 10px;font-size:10px;}
+    .wallet-list {display:grid;gap:9px;}
+    .wallet-item {padding:12px;border:1px solid var(--line);border-radius:13px;background:#100819;font-size:11px;line-height:1.6;overflow-wrap:anywhere;}
+    .wallet-item strong {color:#e7c8ff;}
+
 
 .login-screen {
   max-width:420px;
@@ -225,98 +221,76 @@
       <div class="status">● MINI APP</div>
     </header>
 
-    <section class="wallet-panel" aria-label="Billetera PRIME">
-      <div class="wallet-top">
-        <div>
-          <div class="eyebrow">Mi billetera</div>
-          <div class="wallet-balance" id="walletBalance">0.00000000 PRM</div>
-          <div class="wallet-muted" id="walletProfile">Cargando cuenta...</div>
+    <section id="homePage">
+      <div class="eyebrow">Welcome to Prime</div>
+      <h1>Your redituable<br>CC's shop.</h1>
+      <p class="sub">look arround over a lot of discounts, promos & packages.</p>
+      <section class="hero">
+        <div class="hero-label">Disclaimer</div>
+        <div class="hero-value">All purchases are paid with LTC</div>
+        <div class="hero-note">for your privacy and mine. once you paid, need upload image evidence</div>
+      </section>
+      <div class="section-head"><h2>Quick access</h2><span>*</span></div>
+      <section class="grid">
+        <button class="action" onclick="onAction('Instruccions')"><span class="action-icon">⌁</span><strong>Instruccions</strong><small>basic knowledge about Prime</small></button>
+        <button class="action" onclick="onAction('Catalog')"><span class="action-icon">▣</span><strong>Catalog</strong><small>CC's market</small></button>
+        <button class="action" onclick="onAction('senales')"><span class="action-icon">↗</span><strong>Señales</strong><small>Ideas y análisis</small></button>
+        <button class="action" onclick="onAction('tutoriales')"><span class="action-icon">▶</span><strong>Aprender</strong><small>Guías para principiantes</small></button>
+      </section>
+      <div class="section-head"><h2>Mercado</h2><span>DATOS DE EJEMPLO</span></div>
+      <section class="list">
+        <div class="coin"><div class="coin-icon">₿</div><div class="coin-info"><strong>Bitcoin</strong><small>BTC</small></div><div class="coin-price">$--,---</div></div>
+        <div class="coin"><div class="coin-icon">Ξ</div><div class="coin-info"><strong>Ethereum</strong><small>ETH</small></div><div class="coin-price">$-,---</div></div>
+        <div class="coin"><div class="coin-icon">◎</div><div class="coin-info"><strong>Solana</strong><small>SOL</small></div><div class="coin-price">$---</div></div>
+      </section>
+      <div class="notice">Esta plantilla no muestra cotizaciones reales ni ejecuta operaciones.</div>
+    </section>
+
+    <section id="walletPage" hidden>
+      <div class="eyebrow">PRIME WALLET</div>
+      <h1>MI BILLETERA</h1>
+      <p class="sub">Consulta tu saldo PRM, solicita recargas en Litecoin y revisa tus movimientos.</p>
+      <section class="hero">
+        <div class="hero-label">Saldo disponible</div>
+        <div class="hero-value" id="walletBalance">0.000000 PRM</div>
+        <div class="hero-note" id="walletUsername">Cuenta PRIME</div>
+      </section>
+      <section class="panel-wallet">
+        <div class="section-head"><h2>Solicitar recarga</h2><span>1 LTC = 1 PRM</span></div>
+        <label for="depositAmount">Cantidad en LTC</label>
+        <input id="depositAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Ej. 0.25">
+        <button class="login-submit" id="createDepositBtn" type="button" onclick="createDeposit()">CREAR SOLICITUD</button>
+        <div id="depositNotice" class="wallet-note"></div>
+        <div id="newDepositBox" class="deposit-box" hidden>
+          <p><strong>Envía exactamente:</strong> <span id="newDepositAmount"></span> LTC</p>
+          <p><strong>Dirección Litecoin:</strong></p>
+          <div class="address-line"><code id="newDepositAddress"></code><button type="button" class="copy-btn" onclick="copyDepositAddress()">Copiar</button></div>
+          <label for="depositTxid">TXID de la transferencia</label>
+          <input id="depositTxid" placeholder="ID de transacción Litecoin">
+          <button class="login-submit" type="button" onclick="submitDepositTxid()">ENVIAR TXID PARA VERIFICAR</button>
+          <small class="wallet-note">Se requieren 6 confirmaciones y aprobación administrativa para acreditar PRM.</small>
         </div>
-        <div class="status">1 LTC = 1 PRM</div>
-      </div>
-      <h3 class="wallet-section-title">Solicitar recarga Litecoin</h3>
-      <p class="wallet-muted">La conversión es fija 1:1. La recarga se acredita después de 6 confirmaciones y aprobación administrativa.</p>
-      <form id="depositCreateForm">
-        <label for="depositAmount">Cantidad a depositar (LTC)</label>
-        <input id="depositAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Ej. 1.67" required>
-        <button id="createDepositButton" type="submit">CREAR SOLICITUD</button>
-      </form>
-      <div id="depositMessage" class="wallet-message" role="status"></div>
-      <div id="depositInstructions" class="wallet-detail" hidden>
-        <div class="wallet-muted">Envía exactamente esta cantidad a la dirección indicada:</div>
-        <strong id="depositExactAmount"></strong>
-        <div class="wallet-muted">Dirección pública LTC</div>
-        <strong id="depositAddress"></strong>
-        <button class="secondary" id="copyDepositAddress" type="button">COPIAR DIRECCIÓN</button>
-        <label for="depositTxid">TXID de la transferencia</label>
-        <input id="depositTxid" autocomplete="off" placeholder="Pega el TXID de 64 caracteres">
-        <button id="submitDepositButton" type="button">ENVIAR TXID PARA VERIFICAR</button>
-      </div>
-      <h3 class="wallet-section-title">Mis recargas</h3>
-      <div id="depositHistory" class="wallet-history"><div class="wallet-muted">Cargando...</div></div>
-      <h3 class="wallet-section-title">Movimientos PRM</h3>
-      <div id="ledgerHistory" class="wallet-history"><div class="wallet-muted">Cargando...</div></div>
+      </section>
+      <section class="panel-wallet">
+        <div class="section-head"><h2>Mis solicitudes LTC</h2><button class="copy-btn" onclick="loadWallet()">Actualizar</button></div>
+        <div id="depositHistory" class="wallet-list"><p class="sub">Cargando...</p></div>
+      </section>
+      <section class="panel-wallet">
+        <div class="section-head"><h2>Movimientos de mi cuenta</h2></div>
+        <div id="ledgerHistory" class="wallet-list"><p class="sub">Cargando...</p></div>
+      </section>
     </section>
 
-    <div class="eyebrow">Welcome to Prime</div>
-    <h1>Your redituable<br>CC's shop.</h1>
-    <p class="sub">look arround over a lot of discounts, promos & packages.</p>
-
-    <section class="hero">
-      <div class="hero-label">Disclaimer</div>
-      <div class="hero-value">All purchases are paid with LTC</div>
-      <div class="hero-note">for your privacy and mine. once you paid, need upload image evidence</div>
+    <section id="otherPage" hidden>
+      <div class="eyebrow">PRIME</div><h1 id="otherPageTitle">Actividad</h1>
+      <p class="sub">Este apartado estará disponible próximamente.</p>
     </section>
-
-    <div class="section-head">
-      <h2>Quick access</h2><span>*</span>
-    </div>
-    <section class="grid">
-      <!-- Cambia el texto, icono y función de cada botón -->
-      <button class="action" onclick="onAction('Instruccions')">
-        <span class="action-icon">⌁</span><strong>Instruccions</strong><small>basic knowledge about Prime</small>
-      </button>
-      <button class="action" onclick="onAction('Catalog')">
-        <span class="action-icon">▣</span><strong>Catalog</strong><small>CC's market</small>
-      </button>
-      <button class="action" onclick="onAction('senales')">
-        <span class="action-icon">↗</span><strong>Señales</strong><small>Ideas y análisis</small>
-      </button>
-      <button class="action" onclick="onAction('tutoriales')">
-        <span class="action-icon">▶</span><strong>Aprender</strong><small>Guías para principiantes</small>
-      </button>
-    </section>
-
-    <div class="section-head">
-      <h2>Mercado</h2><span>DATOS DE EJEMPLO</span>
-    </div>
-    <section class="list">
-      <div class="coin">
-        <div class="coin-icon">₿</div>
-        <div class="coin-info"><strong>Bitcoin</strong><small>BTC</small></div>
-        <div class="coin-price">$--,---</div>
-      </div>
-      <div class="coin">
-        <div class="coin-icon">Ξ</div>
-        <div class="coin-info"><strong>Ethereum</strong><small>ETH</small></div>
-        <div class="coin-price">$-,---</div>
-      </div>
-      <div class="coin">
-        <div class="coin-icon">◎</div>
-        <div class="coin-info"><strong>Solana</strong><small>SOL</small></div>
-        <div class="coin-price">$---</div>
-      </div>
-    </section>
-
-    <div class="notice">
-      Esta plantilla no muestra cotizaciones reales ni ejecuta operaciones. Conecta tus propias APIs y funciones antes de publicarla.
-    </div>
   </main>
 
   <nav id="mainNav" hidden>
     <div class="nav-inner">
       <button class="nav-btn active" onclick="onTab('inicio',this)"><span>⌂</span>Inicio</button>
-      <button class="nav-btn" onclick="onTab('mercado',this)"><span>⌁</span>Mercado</button>
+      <button class="nav-btn" onclick="onTab('mercado',this)"><span>▣</span>Mercado</button>
       <button class="nav-btn" onclick="onTab('actividad',this)"><span>◷</span>Actividad</button>
       <button class="nav-btn" onclick="onTab('perfil',this)"><span>◉</span>Perfil</button>
     </div>
@@ -324,198 +298,66 @@
   <div id="toast" class="toast">Botón de ejemplo: conecta aquí tu función.</div>
 
   <script>
-    
 const API_URL = "https://wandering-thunder-5b86.makirzamoranos.workers.dev";
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-
-const loginScreen = document.getElementById("loginScreen");
-const mainApp = document.getElementById("mainApp");
-const mainNav = document.getElementById("mainNav");
-const loginForm = document.getElementById("loginForm");
-const loginError = document.getElementById("loginError");
-const loginButton = document.getElementById("loginButton");
-let profileData = null;
-let activeDepositId = null;
-
-function showApp() {
-  loginScreen.hidden = true;
-  mainApp.hidden = false;
-  mainNav.hidden = false;
-  loadAccountData();
-}
-function showLogin() {
-  mainApp.hidden = true;
-  mainNav.hidden = true;
-  loginScreen.hidden = false;
-}
-function sessionToken() { return sessionStorage.getItem("prime_session"); }
-async function api(path, data = {}) {
-  const response = await fetch(API_URL + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...data, token: sessionToken() })
-  });
+const $ = id => document.getElementById(id);
+const loginScreen = $("loginScreen"), mainApp = $("mainApp"), mainNav = $("mainNav");
+const loginForm = $("loginForm"), loginError = $("loginError"), loginButton = $("loginButton");
+let currentDepositId = null;
+function token(){ return sessionStorage.getItem("prime_session"); }
+async function api(path,data={}) {
+  const response = await fetch(API_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,token:token()})});
   const result = await response.json();
-  if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo completar la solicitud.");
+  if(!response.ok || !result.ok) throw new Error(result.error || "No se pudo completar la operación.");
   return result;
 }
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showApp(){loginScreen.hidden=true;mainApp.hidden=false;mainNav.hidden=false;}
+function showLogin(){mainApp.hidden=true;mainNav.hidden=true;loginScreen.hidden=false;}
+async function verifySavedSession(){
+  if(!token()){showLogin();return;}
+  try{const result=await api("/verify");if(result.ok){showApp();}else{sessionStorage.removeItem("prime_session");showLogin();}}
+  catch{sessionStorage.removeItem("prime_session");showLogin();loginError.textContent="No se pudo validar la sesión. Inicia sesión nuevamente.";}
 }
-function formatPrm(value) {
-  return Number(value || 0).toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 8 });
-}
-function formatDate(value) {
-  if (!value) return "";
-  const date = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("es-MX");
-}
-async function verifySavedSession() {
-  const token = sessionToken();
-  if (!token) { showLogin(); return; }
-  try {
-    const response = await fetch(API_URL + "/verify", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token })
-    });
-    const result = await response.json();
-    if (response.ok && result.ok) showApp();
-    else { sessionStorage.removeItem("prime_session"); showLogin(); }
-  } catch {
-    showLogin();
-    loginError.textContent = "No se pudo conectar. Comprueba tu conexión e inténtalo nuevamente.";
-  }
-}
-async function loadAccountData() {
-  try {
-    const data = await api("/me");
-    profileData = data;
-    document.getElementById("walletBalance").textContent = formatPrm(data.balance) + " PRM";
-    const u = data.user || {};
-    document.getElementById("walletProfile").textContent = `${u.username || "Cuenta PRIME"} · ${u.telegram_username ? "@" + u.telegram_username : "Telegram ID " + (u.telegram_id || "")}`;
-    renderDeposits(data.deposits || []);
-    renderLedger(data.ledger || []);
-  } catch (error) {
-    if (/Sesión|desactivada/i.test(error.message)) {
-      sessionStorage.removeItem("prime_session");
-      showLogin();
-      loginError.textContent = error.message;
-    } else {
-      document.getElementById("walletProfile").textContent = error.message;
-    }
-  }
-}
-function renderDeposits(items) {
-  const host = document.getElementById("depositHistory");
-  if (!items.length) { host.innerHTML = '<div class="wallet-muted">Todavía no tienes recargas.</div>'; return; }
-  host.innerHTML = items.map(d => {
-    const ltc = (Number(d.ltc_sats || 0) / 1e8).toFixed(8);
-    const prm = formatPrm(Number(d.prm_units || 0) / 1e8);
-    const canContinue = ["awaiting_tx", "verification_error"].includes(d.status);
-    return `<div class="wallet-history-item"><div class="wallet-row"><strong>${ltc} LTC → ${prm} PRM</strong><span>${escapeHtml(d.status)}</span></div><div class="wallet-muted">${escapeHtml(formatDate(d.created_at))} · ${Number(d.confirmations || 0)}/6 confirmaciones</div>${d.txid ? `<div class="wallet-muted">TXID: ${escapeHtml(d.txid)}</div>` : ""}${canContinue ? `<button class="secondary" type="button" data-continue-deposit="${escapeHtml(d.id)}">Continuar solicitud</button>` : ""}</div>`;
-  }).join("");
-  host.querySelectorAll("[data-continue-deposit]").forEach(button => button.addEventListener("click", () => continueDeposit(button.dataset.continueDeposit)));
-}
-function renderLedger(items) {
-  const host = document.getElementById("ledgerHistory");
-  if (!items.length) { host.innerHTML = '<div class="wallet-muted">Todavía no hay movimientos.</div>'; return; }
-  host.innerHTML = items.map(item => {
-    const amount = Number(item.amount_units || 0) / 1e8;
-    const sign = amount > 0 ? "+" : "";
-    return `<div class="wallet-history-item"><div class="wallet-row"><strong>${escapeHtml(item.description || item.kind)}</strong><strong>${sign}${formatPrm(amount)} PRM</strong></div><div class="wallet-muted">Saldo posterior: ${formatPrm(Number(item.balance_after_units || 0) / 1e8)} PRM · ${escapeHtml(formatDate(item.created_at))}</div></div>`;
-  }).join("");
-}
-function continueDeposit(id) {
-  const deposit = (profileData?.deposits || []).find(item => item.id === id);
-  if (!deposit) return;
-  activeDepositId = deposit.id;
-  document.getElementById("depositExactAmount").textContent = (Number(deposit.ltc_sats) / 1e8).toFixed(8) + " LTC · recibirás " + formatPrm(Number(deposit.prm_units) / 1e8) + " PRM";
-  document.getElementById("depositAddress").textContent = deposit.address_snapshot;
-  document.getElementById("depositTxid").value = deposit.txid || "";
-  document.getElementById("depositInstructions").hidden = false;
-  document.getElementById("depositMessage").textContent = "Solicitud seleccionada. Envía el importe exacto y después registra el TXID.";
-  document.getElementById("depositInstructions").scrollIntoView({ behavior: "smooth", block: "center" });
-}
-loginForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  loginError.textContent = "";
-  loginButton.disabled = true;
-  loginButton.textContent = "VERIFICANDO...";
-  const username = document.getElementById("username").value.trim();
-  const password = document.getElementById("password").value;
-  try {
-    const response = await fetch(API_URL + "/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password })
-    });
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error(result.error || "Usuario o contraseña incorrectos.");
-    sessionStorage.setItem("prime_session", result.token);
-    document.getElementById("password").value = "";
-    showApp();
-  } catch (error) {
-    loginError.textContent = error.message || "No se pudo conectar con Prime.";
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "ENTRAR A PRIME";
-  }
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();loginError.textContent="";loginButton.disabled=true;loginButton.textContent="VERIFICANDO...";
+  try{const result=await api("/login",{username:$("username").value.trim(),password:$("password").value});sessionStorage.setItem("prime_session",result.token);$("password").value="";showApp();}
+  catch(error){loginError.textContent=error.message;}
+  finally{loginButton.disabled=false;loginButton.textContent="ENTRAR A PRIME";}
 });
-
-document.getElementById("depositCreateForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = document.getElementById("createDepositButton");
-  const message = document.getElementById("depositMessage");
-  button.disabled = true; message.textContent = "Creando solicitud...";
-  try {
-    const result = await api("/deposit/create", { amount: document.getElementById("depositAmount").value.trim() });
-    activeDepositId = result.deposit.id;
-    document.getElementById("depositExactAmount").textContent = result.deposit.ltc + " LTC · recibirás " + result.deposit.prm + " PRM";
-    document.getElementById("depositAddress").textContent = result.deposit.address;
-    document.getElementById("depositTxid").value = "";
-    document.getElementById("depositInstructions").hidden = false;
-    message.textContent = "Solicitud creada. Envía exactamente el importe indicado.";
-    await loadAccountData();
-  } catch (error) { message.textContent = error.message; }
-  finally { button.disabled = false; }
-});
-document.getElementById("submitDepositButton").addEventListener("click", async () => {
-  const txid = document.getElementById("depositTxid").value.trim();
-  const message = document.getElementById("depositMessage");
-  if (!activeDepositId) { message.textContent = "Selecciona o crea primero una solicitud."; return; }
-  const button = document.getElementById("submitDepositButton");
-  button.disabled = true; message.textContent = "Verificando TXID en Litecoin...";
-  try {
-    const result = await api("/deposit/submit", { depositId: activeDepositId, txid });
-    message.textContent = result.message || `Estado: ${result.status} · ${result.confirmations}/6 confirmaciones.`;
-    await loadAccountData();
-  } catch (error) { message.textContent = error.message; }
-  finally { button.disabled = false; }
-});
-document.getElementById("copyDepositAddress").addEventListener("click", async () => {
-  const address = document.getElementById("depositAddress").textContent;
-  try { await navigator.clipboard.writeText(address); showToast("Dirección LTC copiada."); }
-  catch { showToast("No se pudo copiar automáticamente. Selecciona la dirección."); }
-});
-function onAction(action) {
-  if (action === "Catalog") showToast("El catálogo todavía requiere implementación.");
-  else showToast("La sección " + action + " todavía requiere contenido.");
+function onAction(action){showToast("Apartado '"+action+"' próximamente.");}
+function onTab(tab,button){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
+  $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("otherPage").hidden=!['actividad','perfil'].includes(tab);
+  if(tab==='mercado')loadWallet();
+  if(tab==='actividad')$("otherPageTitle").textContent="Actividad";
+  if(tab==='perfil')$("otherPageTitle").textContent="Perfil";
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-function onTab(tab, button) {
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  button.classList.add("active");
-  if (tab === "actividad") document.getElementById("ledgerHistory").scrollIntoView({ behavior: "smooth", block: "center" });
-  else if (tab === "perfil") document.getElementById("walletProfile").scrollIntoView({ behavior: "smooth", block: "center" });
-  else if (tab === "inicio") document.getElementById("mainApp").scrollTo({ top: 0, behavior: "smooth" });
-  else showToast("La sección de mercado todavía muestra datos de ejemplo.");
+function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove("show"),2400);}
+function fmt(value,digits=6){return Number(value||0).toLocaleString("es-MX",{minimumFractionDigits:digits,maximumFractionDigits:digits});}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusLabel(status){return ({awaiting_tx:"Esperando TXID",checking:"Verificando",confirming:"En confirmaciones",verified:"Verificada · pendiente de aprobación",approved:"Acreditada",rejected:"Rechazada",cancelled:"Cancelada",verification_error:"Error de verificación"})[status]||status;}
+async function loadWallet(){
+  try{
+    const d=await api("/me");$("walletBalance").textContent=fmt(d.balance)+" PRM";$("walletUsername").textContent=d.user.username+(d.user.telegram_username?" · @"+d.user.telegram_username:"");
+    $("depositHistory").innerHTML=d.deposits.length?d.deposits.map(x=>`<div class="wallet-item"><strong>${statusLabel(x.status)}</strong><br>${(Number(x.ltc_sats)/1e8).toFixed(8)} LTC · ${fmt(Number(x.prm_units)/1e6)} PRM<br>Confirmaciones: ${x.confirmations||0}/6<br>TXID: ${esc(x.txid||'Pendiente')}<br><small>${esc(x.created_at)}</small>${['awaiting_tx','verification_error'].includes(x.status)?`<br><button class="copy-btn" type="button" onclick="resumeDeposit('${esc(x.id)}','${esc(x.address_snapshot)}','${(Number(x.ltc_sats)/1e8).toFixed(8)}')">Continuar solicitud</button>`:''}</div>`).join(""):'<p class="sub">Todavía no tienes solicitudes de recarga.</p>';
+    $("ledgerHistory").innerHTML=d.ledger.length?d.ledger.map(x=>`<div class="wallet-item"><strong>${esc(x.kind)}</strong> · ${Number(x.amount_units)>=0?'+':''}${fmt(Number(x.amount_units)/1e6)} PRM<br>${esc(x.description)}<br>Saldo posterior: ${fmt(Number(x.balance_after_units)/1e6)} PRM<br><small>${esc(x.created_at)}</small></div>`).join(""):'<p class="sub">Aún no hay movimientos registrados.</p>';
+  }catch(e){if(/Sesión|Cuenta PRIME/.test(e.message)){sessionStorage.removeItem("prime_session");showLogin();}else showToast(e.message);}
 }
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+function resumeDeposit(id,address,amount){currentDepositId=id;$("newDepositAmount").textContent=amount;$("newDepositAddress").textContent=address;$("newDepositBox").hidden=false;$("depositNotice").textContent="Solicitud pendiente seleccionada. Envía el TXID de esta transferencia.";$("depositTxid").focus();}
+async function createDeposit(){
+  const btn=$("createDepositBtn");btn.disabled=true;$("depositNotice").textContent="Creando solicitud...";
+  try{const d=await api("/deposit/create",{amount:$("depositAmount").value.trim()});currentDepositId=d.deposit.id;$("newDepositAmount").textContent=Number(d.deposit.ltc).toFixed(8);$("newDepositAddress").textContent=d.deposit.address;$("newDepositBox").hidden=false;$("depositNotice").textContent="Solicitud creada. Envía el importe exacto a la dirección indicada.";$("depositTxid").value="";loadWallet();}
+  catch(e){$("depositNotice").textContent=e.message;}
+  finally{btn.disabled=false;}
 }
+async function submitDepositTxid(){
+  if(!currentDepositId){showToast("Crea o selecciona una solicitud pendiente primero.");return;}
+  try{const d=await api("/deposit/submit",{depositId:currentDepositId,txid:$("depositTxid").value.trim()});$("depositNotice").textContent=d.message||statusLabel(d.status);showToast("TXID recibido para verificación.");loadWallet();}
+  catch(e){$("depositNotice").textContent=e.message;}
+}
+async function copyDepositAddress(){try{await navigator.clipboard.writeText($("newDepositAddress").textContent);showToast("Dirección copiada.");}catch{showToast("No se pudo copiar automáticamente.");}}
 verifySavedSession();
   </script>
 </body>
