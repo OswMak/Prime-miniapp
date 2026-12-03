@@ -257,6 +257,8 @@
       </section>
       <section class="panel-wallet">
         <div class="section-head"><h2>Solicitar recarga</h2><span>1 LTC = 1 PRM</span></div>
+        <label for="depositWalletSelect">Selecciona dónde transferir</label>
+        <select id="depositWalletSelect" style="width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#090012;color:white;font:inherit;margin-bottom:10px"><option value="1">Billetera 1</option></select>
         <label for="depositAmount">Cantidad en LTC</label>
         <input id="depositAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Ej. 0.25">
         <button class="login-submit" id="createDepositBtn" type="button" onclick="createDeposit()">CREAR SOLICITUD</button>
@@ -340,15 +342,21 @@ function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({'&':'&amp;'
 function statusLabel(status){return ({awaiting_tx:"Esperando TXID",checking:"Verificando",confirming:"En confirmaciones",verified:"Verificada · pendiente de aprobación",approved:"Acreditada",rejected:"Rechazada",cancelled:"Cancelada",verification_error:"Error de verificación"})[status]||status;}
 async function loadWallet(){
   try{
-    const d=await api("/me");$("walletBalance").textContent=fmt(d.balance)+" PRM";$("walletUsername").textContent=d.user.username+(d.user.telegram_username?" · @"+d.user.telegram_username:"");
-    $("depositHistory").innerHTML=d.deposits.length?d.deposits.map(x=>`<div class="wallet-item"><strong>${statusLabel(x.status)}</strong><br>${(Number(x.ltc_sats)/1e8).toFixed(8)} LTC · ${fmt(Number(x.prm_units)/1e6)} PRM<br>Confirmaciones: ${x.confirmations||0}/6<br>TXID: ${esc(x.txid||'Pendiente')}<br><small>${esc(x.created_at)}</small>${['awaiting_tx','verification_error'].includes(x.status)?`<br><button class="copy-btn" type="button" onclick="resumeDeposit('${esc(x.id)}','${esc(x.address_snapshot)}','${(Number(x.ltc_sats)/1e8).toFixed(8)}')">Continuar solicitud</button>`:''}</div>`).join(""):'<p class="sub">Todavía no tienes solicitudes de recarga.</p>';
-    $("ledgerHistory").innerHTML=d.ledger.length?d.ledger.map(x=>`<div class="wallet-item"><strong>${esc(x.kind)}</strong> · ${Number(x.amount_units)>=0?'+':''}${fmt(Number(x.amount_units)/1e6)} PRM<br>${esc(x.description)}<br>Saldo posterior: ${fmt(Number(x.balance_after_units)/1e6)} PRM<br><small>${esc(x.created_at)}</small></div>`).join(""):'<p class="sub">Aún no hay movimientos registrados.</p>';
+    const d=await api("/me");
+    const walletSelect=$("depositWalletSelect");
+    walletSelect.innerHTML=(d.depositWallets||[]).map(w=>`<option value="${w.id}">${esc(w.label)}</option>`).join("");
+    walletSelect.disabled=!(d.depositWallets||[]).length;
+    $("createDepositBtn").disabled=!(d.depositWallets||[]).length;
+    if(!(d.depositWallets||[]).length) $("depositNotice").textContent="El administrador aún no ha configurado direcciones LTC.";
+    $("walletBalance").textContent=fmt(d.balance)+" PRM";$("walletUsername").textContent=d.user.username+(d.user.telegram_username?" · @"+d.user.telegram_username:"");
+    $("depositHistory").innerHTML=d.deposits.length?d.deposits.map(x=>`<div class="wallet-item"><strong>${statusLabel(x.status)}</strong><br>${(Number(x.ltc_sats)/1e8).toFixed(8)} LTC · ${fmt(Number(x.prm_units)/1e8)} PRM<br>Confirmaciones: ${x.confirmations||0}/6<br>TXID: ${esc(x.txid||'Pendiente')}<br><small>${esc(x.created_at)}</small>${['awaiting_tx','verification_error'].includes(x.status)?`<br><button class="copy-btn" type="button" onclick="resumeDeposit('${esc(x.id)}','${esc(x.address_snapshot)}','${(Number(x.ltc_sats)/1e8).toFixed(8)}')">Continuar solicitud</button>`:''}</div>`).join(""):'<p class="sub">Todavía no tienes solicitudes de recarga.</p>';
+    $("ledgerHistory").innerHTML=d.ledger.length?d.ledger.map(x=>`<div class="wallet-item"><strong>${esc(x.kind)}</strong> · ${Number(x.amount_units)>=0?'+':''}${fmt(Number(x.amount_units)/1e8)} PRM<br>${esc(x.description)}<br>Saldo posterior: ${fmt(Number(x.balance_after_units)/1e8)} PRM<br><small>${esc(x.created_at)}</small></div>`).join(""):'<p class="sub">Aún no hay movimientos registrados.</p>';
   }catch(e){if(/Sesión|Cuenta PRIME/.test(e.message)){sessionStorage.removeItem("prime_session");showLogin();}else showToast(e.message);}
 }
 function resumeDeposit(id,address,amount){currentDepositId=id;$("newDepositAmount").textContent=amount;$("newDepositAddress").textContent=address;$("newDepositBox").hidden=false;$("depositNotice").textContent="Solicitud pendiente seleccionada. Envía el TXID de esta transferencia.";$("depositTxid").focus();}
 async function createDeposit(){
   const btn=$("createDepositBtn");btn.disabled=true;$("depositNotice").textContent="Creando solicitud...";
-  try{const d=await api("/deposit/create",{amount:$("depositAmount").value.trim()});currentDepositId=d.deposit.id;$("newDepositAmount").textContent=Number(d.deposit.ltc).toFixed(8);$("newDepositAddress").textContent=d.deposit.address;$("newDepositBox").hidden=false;$("depositNotice").textContent="Solicitud creada. Envía el importe exacto a la dirección indicada.";$("depositTxid").value="";loadWallet();}
+  try{const d=await api("/deposit/create",{amount:$("depositAmount").value.trim(),walletIndex:Number($("depositWalletSelect").value)});currentDepositId=d.deposit.id;$("newDepositAmount").textContent=Number(d.deposit.ltc).toFixed(8);$("newDepositAddress").textContent=d.deposit.address;$("newDepositBox").hidden=false;$("depositNotice").textContent="Solicitud creada. Envía el importe exacto a la dirección indicada.";$("depositTxid").value="";loadWallet();}
   catch(e){$("depositNotice").textContent=e.message;}
   finally{btn.disabled=false;}
 }
