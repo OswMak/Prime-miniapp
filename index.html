@@ -102,6 +102,16 @@
     .wallet-list {display:grid;gap:9px;}
     .wallet-item {padding:12px;border:1px solid var(--line);border-radius:13px;background:#100819;font-size:11px;line-height:1.6;overflow-wrap:anywhere;}
     .wallet-item strong {color:#e7c8ff;}
+    .board-card{background:linear-gradient(145deg,#1b0d2a,#100819);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px}
+    .board-card.pinned{border-color:#a94aff88;box-shadow:0 0 22px #7900ff18}
+    .board-date{display:block;color:var(--muted);font-size:10px;margin-top:10px}
+    .chat-list{display:grid;gap:10px;margin:16px 0}
+    .chat-msg{max-width:88%;padding:11px 13px;border-radius:14px;background:#1b1028;border:1px solid var(--line);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .chat-msg.user{justify-self:end;background:#35145a}
+    .chat-msg.admin{justify-self:start}
+    .chat-msg small{display:block;color:#c5b2d7;font-size:9px;margin-top:6px}
+    .chat-compose{display:grid;gap:9px}.chat-compose textarea{width:100%;min-height:90px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#090012;color:white;font:inherit;font-size:13px;resize:vertical}
+    .chat-status{font-size:11px;color:var(--muted);margin-top:8px}
 
 
 .login-screen {
@@ -237,7 +247,7 @@
         <button class="action" onclick="onAction('senales')"><span class="action-icon">↗</span><strong>Señales</strong><small>Ideas y análisis</small></button>
         <button class="action" onclick="onAction('tutoriales')"><span class="action-icon">▶</span><strong>Aprender</strong><small>Guías para principiantes</small></button>
       </section>
-      <div class="section-head"><h2>Types of COINS</h2><span>Last update: Today</span></div>
+      <div class="section-head"><h2>Types of COINS</h2><span id="lastUpdate">Última actualización: —</span></div>
       <section class="list">
         <div class="coin"><div class="coin-icon">Ⅰ</div><div class="coin-info"><strong>Individuals</strong><small>All brands</small></div><div class="coin-price">0.08 -- 0.15 PRM</div></div>
         <div class="coin"><div class="coin-icon">Ⅱ</div><div class="coin-info"><strong>Packages</strong><small>x2, x5, x10</small></div><div class="coin-price">0.2 -- 5 PRM</div></div>
@@ -287,6 +297,30 @@
       <div class="eyebrow">PRIME</div><h1 id="otherPageTitle">Actividad</h1>
       <p class="sub">Este apartado estará disponible próximamente.</p>
     </section>
+    <section id="communityPage" hidden>
+      <div class="eyebrow" id="communityEyebrow">PRIME COMMUNITY</div>
+      <h1 id="communityTitle">Instrucciones</h1>
+      <p class="sub" id="communitySubtitle">Información oficial y novedades de PRIME.</p>
+      <div id="boardsView">
+        <div class="section-head"><h2>📌 Pizarra anclada</h2><span>Información fija</span></div>
+        <div class="board-card pinned" id="pinnedBoard">Cargando información...</div>
+        <div class="section-head"><h2>Foro / publicaciones</h2><span>Más recientes primero</span></div>
+        <div id="forumBoard"><p class="sub">Cargando publicaciones...</p></div>
+      </div>
+      <div id="supportView" hidden>
+        <section class="panel-wallet">
+          <div class="section-head"><h2>Chat con administración</h2><span id="supportLimit">2 mensajes disponibles</span></div>
+          <p class="sub">Puedes enviar hasta 2 mensajes. El límite se restablece cuando administración te responde.</p>
+          <div id="supportMessages" class="chat-list"><p class="sub">Cargando conversación...</p></div>
+          <div class="chat-compose">
+            <textarea id="supportInput" maxlength="1500" placeholder="Escribe tu mensaje para administración..."></textarea>
+            <button class="login-submit" id="supportSend" type="button" onclick="sendSupportMessage()">ENVIAR MENSAJE</button>
+            <div class="chat-status" id="supportStatus"></div>
+          </div>
+        </section>
+      </div>
+      <button class="copy-btn" type="button" onclick="backHome()">← Volver al inicio</button>
+    </section>
   </main>
 
   <nav id="mainNav" hidden>
@@ -314,7 +348,7 @@ async function api(path,data={}) {
   if(!response.ok || !result.ok) throw new Error(result.error || "No se pudo completar la operación.");
   return result;
 }
-function showApp(){loginScreen.hidden=true;mainApp.hidden=false;mainNav.hidden=false;}
+function showApp(){loginScreen.hidden=true;mainApp.hidden=false;mainNav.hidden=false;loadCommunity();}
 function showLogin(){mainApp.hidden=true;mainNav.hidden=true;loginScreen.hidden=false;}
 async function verifySavedSession(){
   if(!token()){showLogin();return;}
@@ -327,10 +361,25 @@ loginForm.addEventListener("submit",async event=>{
   catch(error){loginError.textContent=error.message;}
   finally{loginButton.disabled=false;loginButton.textContent="ENTRAR A PRIME";}
 });
-function onAction(action){showToast("Apartado '"+action+"' próximamente.");}
+function onAction(action){
+  $("homePage").hidden=true;$("walletPage").hidden=true;$("otherPage").hidden=true;$("communityPage").hidden=false;
+  $("boardsView").hidden=action!=="Instruccions";$("supportView").hidden=action!=="tutoriales";
+  $("communityTitle").textContent=action==="tutoriales"?"Aprender":"Instrucciones";
+  $("communitySubtitle").textContent=action==="tutoriales"?"Envía tus dudas directamente al equipo administrativo.":"Avisos, indicaciones y publicaciones oficiales de PRIME.";
+  $("communityEyebrow").textContent=action==="tutoriales"?"PRIME SUPPORT":"PRIME COMMUNITY";
+  if(action==="tutoriales")loadSupport();else loadCommunity();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function backHome(){$("communityPage").hidden=true;$("homePage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function dateLabel(value){if(!value)return "—";const raw=String(value);const d=new Date(raw.includes("T")?raw:raw.replace(" ","T")+"Z");return isNaN(d)?value:d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"});}
+async function loadCommunity(){try{const d=await api("/content");$("pinnedBoard").textContent=d.pinned||"Aún no hay información anclada."; $("forumBoard").innerHTML=d.posts.length?d.posts.map(x=>`<article class="board-card">${esc(x.content)}<small class="board-date">Publicado: ${esc(dateLabel(x.created_at))}</small></article>`).join(""):'<p class="sub">Todavía no hay publicaciones.</p>';$("lastUpdate").textContent="Última actualización: "+(d.lastUpdated?dateLabel(d.lastUpdated):"Sin actualizar");}catch(e){$("pinnedBoard").textContent=e.message;}}
+async function loadSupport(){try{const d=await api("/support/messages");renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;}}
+function renderSupport(d){$("supportMessages").innerHTML=d.messages.length?d.messages.map(m=>`<div class="chat-msg ${m.sender==="user"?"user":"admin"}">${esc(m.body)}<small>${m.sender==="user"?"Tú":"Administración"} · ${esc(dateLabel(m.created_at))}</small></div>`).join(""):'<p class="sub">Aún no hay mensajes. Escribe tu primera consulta.</p>';$("supportLimit").textContent=d.remaining+" de 2 mensajes disponibles";$("supportInput").disabled=d.remaining<=0;$("supportSend").disabled=d.remaining<=0;$("supportSend").style.opacity=d.remaining<=0?".45":"1";$("supportStatus").textContent=d.remaining<=0?"Límite alcanzado. Espera la respuesta de administración.":"Puedes enviar "+d.remaining+" mensaje(s) más antes de recibir respuesta.";$("supportMessages").scrollTop=$("supportMessages").scrollHeight;}
+async function sendSupportMessage(){const input=$("supportInput"),message=input.value.trim();if(!message)return;$("supportSend").disabled=true;try{const d=await api("/support/send",{message});input.value="";renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;await loadSupport();}finally{$("supportSend").disabled=false;}}
+
 function onTab(tab,button){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
-  $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("otherPage").hidden=!['actividad','perfil'].includes(tab);
+  $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("communityPage").hidden=true;$("otherPage").hidden=!['actividad','perfil'].includes(tab);
   if(tab==='mercado')loadWallet();
   if(tab==='actividad')$("otherPageTitle").textContent="Actividad";
   if(tab==='perfil')$("otherPageTitle").textContent="Perfil";
