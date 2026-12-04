@@ -319,7 +319,7 @@
     <section id="catalogPage" hidden>
       <div class="eyebrow">PRIME DISCOVERY</div>
       <h1>Find what you need.</h1>
-      <p class="sub">Personaliza tu búsqueda paso a paso. Cada elección abre el siguiente filtro.</p>
+      <p class="sub">Explora categorías conectadas. Cada opción puede abrir su propia rama; busca desde cualquier nivel.</p>
       <div class="catalog-top"><span class="eyebrow" id="catalogCounter">PREPARANDO CATÁLOGO</span><span class="sub" id="catalogProgressText"></span></div>
       <div class="catalog-progress" id="catalogProgress"></div>
       <div id="catalogSteps"><div class="catalog-step"><p>Cargando filtros...</p></div></div>
@@ -409,43 +409,42 @@ async function loadSupport(){try{const d=await api("/support/messages");renderSu
 function renderSupport(d){$("supportMessages").innerHTML=d.messages.length?d.messages.map(m=>`<div class="chat-msg ${m.sender==="user"?"user":"admin"}">${esc(m.body)}<small>${m.sender==="user"?"Tú":"Administración"} · ${esc(dateLabel(m.created_at))}</small></div>`).join(""):'<p class="sub">Aún no hay mensajes. Escribe tu primera consulta.</p>';$("supportLimit").textContent=d.remaining+" de 2 mensajes disponibles";$("supportInput").disabled=d.remaining<=0;$("supportSend").disabled=d.remaining<=0;$("supportSend").style.opacity=d.remaining<=0?".45":"1";$("supportStatus").textContent=d.remaining<=0?"Límite alcanzado. Espera la respuesta de administración.":"Puedes enviar "+d.remaining+" mensaje(s) más antes de recibir respuesta.";$("supportMessages").scrollTop=$("supportMessages").scrollHeight;}
 async function sendSupportMessage(){const input=$("supportInput"),message=input.value.trim();if(!message)return;$("supportSend").disabled=true;try{const d=await api("/support/send",{message});input.value="";renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;await loadSupport();}finally{$("supportSend").disabled=false;}}
 
-let catalogConfig=[],catalogSelections=[],catalogColumns=[],catalogResults=[];
+let catalogConfig=null,catalogPath=[],catalogColumns=[],catalogPageOffset=0,catalogPageSize=20,catalogHasMore=false,catalogSearchBusy=false;
 async function loadCatalog(){
-  $("catalogSteps").innerHTML='<div class="catalog-step"><p>Cargando filtros...</p></div>';
-  try{const d=await api("/catalog");catalogConfig=Array.isArray(d.config)?d.config:[];catalogColumns=Array.isArray(d.columns)?d.columns:[];catalogResults=Array.isArray(d.results)?d.results:[];catalogSelections=Array(catalogConfig.length).fill("");renderCatalog();}
+  $("catalogSteps").innerHTML='<div class="catalog-step"><p>Cargando árbol de búsqueda...</p></div>';
+  try{const d=await api("/catalog");catalogConfig=d.config&&typeof d.config==='object'?d.config:null;catalogColumns=Array.isArray(d.columns)?d.columns:[];catalogPath=[];renderCatalog();}
   catch(e){$("catalogSteps").innerHTML='<div class="catalog-step">'+esc(e.message)+'</div>';}
 }
+function findCatalogNode(path){let node=catalogConfig;for(const id of path){const opt=node?.options?.find(x=>x.id===id);if(!opt?.child)return null;node=opt.child;}return node;}
 function renderCatalog(){
-  const host=$("catalogSteps"),progress=$("catalogProgress"),done=catalogSelections.filter(Boolean).length;
-  $("catalogCounter").textContent=catalogConfig.length?`${catalogConfig.length} FILTRO${catalogConfig.length===1?'':'S'}`:"CATÁLOGO SIN CONFIGURAR";
-  $("catalogProgressText").textContent=catalogConfig.length?`${done}/${catalogConfig.length} completados · puedes buscar desde cualquier paso`:"";
-  progress.innerHTML=catalogConfig.map((x,i)=>`<span class="catalog-dot ${catalogSelections[i]?'done':''}"></span>`).join("");
-  if(!catalogConfig.length){host.innerHTML='<div class="catalog-step"><strong>Próximamente</strong><p>El catálogo aún no tiene filtros. Vuelve más tarde.</p></div>';$("catalogSearch").disabled=true;return;}
-  let html="";
-  for(let i=0;i<catalogConfig.length;i++){
-    if(i>0&&!catalogSelections[i-1])break;
-    const step=catalogConfig[i],selected=catalogSelections[i];
-    html+=`<section class="catalog-step"><div class="catalog-step-head"><span class="catalog-step-number">${String(i+1).padStart(2,'0')}</span><div><h2>${esc(step.title||`Filtro ${i+1}`)}</h2><p>${esc(step.subtitle||'Selecciona una opción para continuar')}</p></div></div><div class="catalog-options">${(step.options||[]).map((opt,j)=>`<button type="button" class="catalog-option ${selected===opt?'selected':''}" onclick="selectCatalogOption(${i},${j})">${esc(opt)}</button>`).join("")||'<p class="sub">Este filtro todavía no tiene opciones.</p>'}</div></section>`;
+  const host=$("catalogSteps");
+  if(!catalogConfig){host.innerHTML='<div class="catalog-step"><strong>Catálogo aún no configurado</strong><p>Vuelve más tarde.</p></div>';$("catalogSearch").disabled=true;return;}
+  let html='',node=catalogConfig;
+  for(let depth=0;node;depth++){
+    const selectedId=catalogPath[depth];
+    html+=`<section class="catalog-step"><div class="catalog-step-head"><span class="catalog-step-number">${String(depth+1).padStart(2,'0')}</span><div><h2>${esc(node.title||`Nivel ${depth+1}`)}</h2><p>${esc(node.subtitle||'Elige una opción para explorar esta rama')}</p></div></div><div class="catalog-options">${(node.options||[]).map(opt=>`<button type="button" class="catalog-option ${selectedId===opt.id?'selected':''}" onclick="selectCatalogOption(${depth},'${esc(opt.id)}')">${esc(opt.label)}</button>`).join('')||'<p class="sub">No hay opciones configuradas en este nivel.</p>'}</div></section>`;
+    if(!selectedId)break;
+    const selected=node.options?.find(x=>x.id===selectedId);node=selected?.child||null;
   }
   host.innerHTML=html;
-  $("catalogSearch").disabled=done===0;
+  $("catalogCounter").textContent=`${catalogPath.length+1} NIVEL${catalogPath.length?'ES':''}`;
+  $("catalogProgressText").textContent=catalogPath.length?`${catalogPath.length} selección(es) · búsqueda desde esta rama`:'Selecciona una categoría para comenzar';
+  $("catalogProgress").innerHTML=catalogPath.map(()=>'<span class="catalog-dot done"></span>').join('');
+  $("catalogSearch").disabled=catalogPath.length===0;
   $("catalogResult").hidden=true;
 }
-window.selectCatalogOption=(stepIndex,optionIndex)=>{const option=catalogConfig[stepIndex]?.options?.[optionIndex];if(!option)return;catalogSelections[stepIndex]=option;for(let i=stepIndex+1;i<catalogSelections.length;i++)catalogSelections[i]="";renderCatalog();};
-window.resetCatalog=()=>{catalogSelections=Array(catalogConfig.length).fill("");$("catalogResult").hidden=true;renderCatalog();};
-window.searchCatalog=()=>{
-  const selectedCount=catalogSelections.findIndex(x=>!x);const depth=selectedCount===-1?catalogSelections.length:selectedCount;
-  if(depth===0)return;
-  const chosen=catalogSelections.slice(0,depth);
-  const rows=catalogResults.filter(row=>chosen.every((value,i)=>!row.matches?.[i]||row.matches[i]===value));
-  const result=$("catalogResult");
-  const crumbs=chosen.map((x,i)=>`<span class="catalog-crumb">${esc(catalogConfig[i]?.title||`Filtro ${i+1}`)}: ${esc(x)}</span>`).join("");
-  const cols=catalogColumns.length?catalogColumns:["Nombre","Descripción","Precio","Estado","Información adicional"];
-  const head=cols.map(c=>`<th>${esc(c)}</th>`).join("");
-  const body=rows.map(row=>`<tr>${cols.map((_,i)=>`<td>${esc(row.values?.[i]||"—")}</td>`).join("")}</tr>`).join("");
-  result.innerHTML=`<strong>Resultados de búsqueda</strong><p class="sub">Coincidencias para los filtros seleccionados (${depth} de ${catalogConfig.length}). Los pasos posteriores quedan abiertos.</p><div class="catalog-crumbs">${crumbs}</div>${rows.length?`<div class="catalog-table-wrap"><table class="catalog-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`:'<div class="catalog-empty">No hay resultados registrados para esta combinación. Prueba con otra selección o vuelve más tarde.</div>'}`;
-  result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"nearest"});
+window.selectCatalogOption=(depth,id)=>{if(depth!==catalogPath.length)return;catalogPath[depth]=id;catalogPath=catalogPath.slice(0,depth+1);renderCatalog();};
+window.resetCatalog=()=>{catalogPath=[];$("catalogResult").hidden=true;renderCatalog();};
+function catalogPathLabels(){let node=catalogConfig,out=[];for(const id of catalogPath){const opt=node?.options?.find(x=>x.id===id);if(!opt)break;out.push({title:node.title,label:opt.label});node=opt.child;}return out;}
+function renderCatalogRows(rows){const cols=catalogColumns.length?catalogColumns:['Nombre','Descripción','Estado'];return rows.map(row=>`<tr>${cols.map((_,j)=>`<td>${esc(row.values?.[j]||'—')}</td>`).join('')}<td class="catalog-price">${Number(row.pricePrm||0).toLocaleString('es-MX')} PRM</td></tr>`).join('');}
+window.searchCatalog=async()=>{
+  if(!catalogPath.length||catalogSearchBusy)return;catalogPageOffset=0;catalogSearchBusy=true;
+  const result=$("catalogResult");result.hidden=false;result.innerHTML='<p class="sub">Buscando resultados de esta rama...</p>';
+  try{const d=await api('/catalog/search',{path:catalogPath,offset:0,limit:catalogPageSize});catalogHasMore=d.hasMore;catalogPageOffset=d.rows.length;const cols=d.columns.length?d.columns:['Nombre','Descripción','Estado'];const labels=catalogPathLabels();const crumbs=labels.map(x=>`<span class="catalog-crumb">${esc(x.title)}: ${esc(x.label)}</span>`).join('');result.innerHTML=`<strong>Resultados de esta rama</strong><p class="sub">${d.total} resultado(s) encontrados. Se muestran ${d.rows.length} por página.</p><div class="catalog-crumbs">${crumbs}</div><div class="catalog-table-wrap"><table class="catalog-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Precio</th></tr></thead><tbody id="catalogRows">${renderCatalogRows(d.rows)}</tbody></table></div><div class="catalog-actions"><span id="catalogPageInfo" class="sub">Mostrando ${d.rows.length} de ${d.total}</span><button id="catalogNext" class="login-submit" type="button" onclick="loadNextCatalogPage()" ${catalogHasMore?'':'disabled'}>SIGUIENTE PÁGINA →</button></div>`;
+  }catch(e){result.innerHTML=`<div class="catalog-empty">${esc(e.message)}</div>`;}finally{catalogSearchBusy=false;}
+  result.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+window.loadNextCatalogPage=async()=>{if(!catalogHasMore||catalogSearchBusy)return;catalogSearchBusy=true;const btn=$('catalogNext');if(btn)btn.disabled=true;try{const d=await api('/catalog/search',{path:catalogPath,offset:catalogPageOffset,limit:catalogPageSize});$('catalogRows').insertAdjacentHTML('beforeend',renderCatalogRows(d.rows));catalogPageOffset+=d.rows.length;catalogHasMore=d.hasMore;$('catalogPageInfo').textContent=`Mostrando ${catalogPageOffset} de ${d.total}`;btn.disabled=!catalogHasMore;}catch(e){if(btn){btn.disabled=false;btn.textContent='REINTENTAR';} }finally{catalogSearchBusy=false;}};
 
 function onTab(tab,button){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
