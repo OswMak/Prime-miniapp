@@ -314,7 +314,7 @@
 
     <section id="otherPage" hidden>
       <div class="eyebrow">PRIME</div><h1 id="otherPageTitle">My products</h1>
-      <p class="sub">Tus compras y la información privada de cada producto.</p><div id="myProductsList"><p class="sub">Cargando tus productos...</p></div>
+      <p class="sub">Tus compras y la información privada de cada producto.</p><div class="catalog-actions"><button class="copy-btn" onclick="showMyProductsTab('active')">Activos</button><button class="copy-btn" onclick="showMyProductsTab('archived')">Archivados</button></div><div id="myProductsList"><p class="sub">Cargando tus productos...</p></div>
     </section>
     <section id="catalogPage" hidden>
       <div class="eyebrow">PRIME DISCOVERY</div>
@@ -323,7 +323,7 @@
       <div class="catalog-top"><span class="eyebrow" id="catalogCounter">PREPARANDO CATÁLOGO</span><span class="sub" id="catalogProgressText"></span></div>
       <div class="catalog-progress" id="catalogProgress"></div>
       <div id="catalogSteps"><div class="catalog-step"><p>Cargando filtros...</p></div></div>
-      <div class="catalog-actions"><button class="copy-btn" type="button" onclick="resetCatalog()">↺ Reiniciar</button><button class="login-submit" id="catalogSearch" type="button" onclick="searchCatalog()" disabled>BUSCAR →</button></div>
+      <div class="catalog-actions"><button class="copy-btn" type="button" onclick="backCatalogLevel()" id="catalogBack" disabled>← Atrás</button><button class="copy-btn" type="button" onclick="resetCatalog()">↺ Reiniciar</button><button class="login-submit" id="catalogSearch" type="button" onclick="searchCatalog()" disabled>BUSCAR →</button></div>
       <div id="catalogResult" class="catalog-result" hidden></div>
       <button class="copy-btn" type="button" onclick="backHome()">← Volver al inicio</button>
     </section>
@@ -338,6 +338,7 @@
         <div class="section-head"><h2>Foro / publicaciones</h2><span>Más recientes primero</span></div>
         <div id="forumBoard"><p class="sub">Cargando publicaciones...</p></div>
       </div>
+      <div id="ordersView" hidden><section class="panel-wallet"><div class="section-head"><h2>📦 Pedidos</h2><span>Comunicación privada</span></div><p class="sub">Aquí recibirás mensajes de administración relacionados con tus pedidos.</p><div id="ordersMessages" class="chat-list"><p class="sub">Cargando...</p></div></section></div>
       <div id="supportView" hidden>
         <section class="panel-wallet">
           <div class="section-head"><h2>Chat con administración</h2><span id="supportLimit">2 mensajes disponibles</span></div>
@@ -395,11 +396,11 @@ loginForm.addEventListener("submit",async event=>{
 function onAction(action){
   $("homePage").hidden=true;$("walletPage").hidden=true;$("otherPage").hidden=true;$("communityPage").hidden=action==="Catalog";$("catalogPage").hidden=action!=="Catalog";
   if(action==="Catalog"){loadCatalog();window.scrollTo({top:0,behavior:"smooth"});return;}
-  $("boardsView").hidden=action!=="Instruccions";$("supportView").hidden=action!=="tutoriales";
-  $("communityTitle").textContent=action==="tutoriales"?"Aprender":"Instrucciones";
-  $("communitySubtitle").textContent=action==="tutoriales"?"Envía tus dudas directamente al equipo administrativo.":"Avisos, indicaciones y publicaciones oficiales de PRIME.";
-  $("communityEyebrow").textContent=action==="tutoriales"?"PRIME SUPPORT":"PRIME COMMUNITY";
-  if(action==="tutoriales")loadSupport();else loadCommunity();
+  $("boardsView").hidden=action!=="Instruccions";$("supportView").hidden=action!=="tutoriales";$("ordersView").hidden=action!=="senales";
+  $("communityTitle").textContent=action==="tutoriales"?"Aprender":action==="senales"?"Pedidos":"Instrucciones";
+  $("communitySubtitle").textContent=action==="tutoriales"?"Envía tus dudas directamente al equipo administrativo.":action==="senales"?"Pizarra privada de comunicación con administración.":"Avisos, indicaciones y publicaciones oficiales de PRIME.";
+  $("communityEyebrow").textContent=action==="tutoriales"?"PRIME SUPPORT":action==="senales"?"PRIME ORDERS":"PRIME COMMUNITY";
+  if(action==="tutoriales")loadSupport();if(action==="senales")loadPrivateOrders();else loadCommunity();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function backHome(){$("communityPage").hidden=true;$("catalogPage").hidden=true;$("homePage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
@@ -430,10 +431,11 @@ function renderCatalog(){
   $("catalogCounter").textContent=`${catalogPath.length+1} NIVEL${catalogPath.length?'ES':''}`;
   $("catalogProgressText").textContent=catalogPath.length?`${catalogPath.length} selección(es) · búsqueda desde esta rama`:'Selecciona una categoría para comenzar';
   $("catalogProgress").innerHTML=catalogPath.map(()=>'<span class="catalog-dot done"></span>').join('');
-  $("catalogSearch").disabled=catalogPath.length===0;
+  $("catalogSearch").disabled=catalogPath.length===0;$("catalogBack").disabled=catalogPath.length===0;
   $("catalogResult").hidden=true;
 }
 window.selectCatalogOption=(depth,id)=>{if(depth!==catalogPath.length)return;catalogPath[depth]=id;catalogPath=catalogPath.slice(0,depth+1);renderCatalog();};
+window.backCatalogLevel=()=>{if(catalogPath.length){catalogPath.pop();$("catalogResult").hidden=true;renderCatalog();}};
 window.resetCatalog=()=>{catalogPath=[];$("catalogResult").hidden=true;renderCatalog();};
 function catalogPathLabels(){let node=catalogConfig,out=[];for(const id of catalogPath){const opt=node?.options?.find(x=>x.id===id);if(!opt)break;out.push({title:node.title,label:opt.label});node=opt.child;}return out;}
 function renderCatalogRows(rows){const cols=catalogColumns.length?catalogColumns:['Nombre','Descripción','Estado'];return rows.map(row=>`<tr id="catalog-row-${esc(row.id)}">${cols.map((_,j)=>`<td>${esc(row.values?.[j]||'—')}</td>`).join('')}<td class="catalog-price">${Number(row.pricePrm||0).toLocaleString('es-MX')} PRM</td><td><button type="button" class="catalog-buy" onclick="buyCatalogItem('${esc(row.id)}',${Number(row.pricePrm||0)})" ${Number(row.pricePrm||0)<=0?'disabled':''}>COMPRAR</button></td></tr>`).join('');}
@@ -447,11 +449,13 @@ window.searchCatalog=async()=>{
 window.buyCatalogItem=async(itemId,price)=>{if(!itemId||Number(price)<=0)return;if(!confirm(`¿Comprar este producto por ${Number(price).toLocaleString('es-MX')} PRM?`))return;try{const d=await api('/catalog/purchase',{itemId});const row=document.getElementById('catalog-row-'+itemId);if(row)row.remove();catalogPageOffset=Math.max(0,catalogPageOffset-1);const info=$('catalogPageInfo');if(info){const match=info.textContent.match(/Mostrando (\d+) de (\d+)/);if(match){const shown=Math.max(0,Number(match[1])-1),total=Math.max(0,Number(match[2])-1);info.textContent=`Mostrando ${shown} de ${total}`;}}const result=$('catalogResult');const note=document.createElement('p');note.className='sub';note.textContent=`Compra realizada. Nuevo saldo: ${Number(d.balance).toLocaleString('es-MX')} PRM.`;result.insertBefore(note,result.firstChild);if($('walletBalance'))$('walletBalance').textContent=fmt(d.balance)+' PRM';showToast('Compra realizada correctamente. Revisa My products para ver la información.');}catch(e){showToast(e.message||'No se pudo completar la compra.');}};
 window.loadNextCatalogPage=async()=>{if(!catalogHasMore||catalogSearchBusy)return;catalogSearchBusy=true;const btn=$('catalogNext');if(btn)btn.disabled=true;try{const d=await api('/catalog/search',{path:catalogPath,offset:catalogPageOffset,limit:catalogPageSize});$('catalogRows').insertAdjacentHTML('beforeend',renderCatalogRows(d.rows));catalogPageOffset+=d.rows.length;catalogHasMore=d.hasMore;$('catalogPageInfo').textContent=`Mostrando ${catalogPageOffset} de ${d.total}`;btn.disabled=!catalogHasMore;}catch(e){if(btn){btn.disabled=false;btn.textContent='REINTENTAR';} }finally{catalogSearchBusy=false;}};
 
-function renderMyProducts(products){const host=$('myProductsList');const active=products.filter(x=>!x.archived),archived=products.filter(x=>x.archived);const card=x=>`<article class="catalog-step" style="margin:12px 0"><div class="eyebrow">COMPRA · ${esc(x.createdAt||'')}</div><h3>${esc(x.values?.[0]||'Producto comprado')}</h3><p class="sub">${esc(x.values?.slice(1).filter(Boolean).join(' · ')||'')}</p><div class="catalog-crumbs"><span class="catalog-crumb">${Number(x.pricePrm).toLocaleString('es-MX')} PRM</span><span class="catalog-crumb">ID de venta: ${esc(x.saleId)}</span></div><div class="board-card" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"><strong>Información del producto</strong><p>${esc(x.secretText||'El vendedor no agregó información adicional.')}</p><button class="copy-btn" type="button" onclick="copyMyProductText('${esc(x.saleId)}')">Copiar información</button> <button class="copy-btn" type="button" onclick="copySaleId('${esc(x.saleId)}')">Copiar ID de venta</button></div><button class="copy-btn" type="button" onclick="archiveMyProduct('${esc(x.saleId)}',${x.archived?'false':'true'})">${x.archived?'Restaurar':'Archivar'}</button></article>`;host.innerHTML=(active.length?'<h2>Mis productos</h2>'+active.map(card).join(''):'<p class="sub">Todavía no tienes productos comprados.</p>')+(archived.length?'<h2 style="margin-top:24px">Archivados</h2>'+archived.map(card).join(''):'');window.__myProducts=products;}
+let myProductsTab="active";window.showMyProductsTab=t=>{myProductsTab=t;renderMyProducts(window.__myProducts||[]);};
+function renderMyProducts(products){const host=$('myProductsList');const active=products.filter(x=>!x.archived),archived=products.filter(x=>x.archived);const card=x=>`<article class="catalog-step" style="margin:12px 0"><div class="eyebrow">COMPRA · ${esc(x.createdAt||'')}</div><h3>${esc(x.values?.[0]||'Producto comprado')}</h3><p class="sub">${esc(x.values?.slice(1).filter(Boolean).join(' · ')||'')}</p><div class="catalog-crumbs"><span class="catalog-crumb">${Number(x.pricePrm).toLocaleString('es-MX')} PRM</span><span class="catalog-crumb">ID de venta: ${esc(x.saleId)}</span></div><div class="board-card" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"><strong>Información del producto</strong><p>${esc(x.secretText||'El vendedor no agregó información adicional.')}</p><button class="copy-btn" type="button" onclick="copyMyProductText('${esc(x.saleId)}')">Copiar información</button> <button class="copy-btn" type="button" onclick="copySaleId('${esc(x.saleId)}')">Copiar ID de venta</button></div><button class="copy-btn" type="button" onclick="archiveMyProduct('${esc(x.saleId)}',${x.archived?'false':'true'})">${x.archived?'Restaurar':'Archivar'}</button></article>`;window.__myProducts=products;const list=myProductsTab==='archived'?archived:active;host.innerHTML=(list.length?'<h2>'+(myProductsTab==='archived'?'Archivados':'Mis productos')+'</h2>'+list.map(card).join(''):'<p class="sub">'+(myProductsTab==='archived'?'No tienes productos archivados.':'Todavía no tienes productos comprados.')+'</p>');}
+window.loadPrivateOrders=async()=>{const host=$("ordersMessages");if(!host)return;try{const d=await api('/orders/messages');host.innerHTML=(d.messages||[]).length?d.messages.map(m=>`<div class="chat-msg admin">${esc(m.body)}<small>Administración · ${esc(dateLabel(m.created_at))}</small></div>`).join(''):'<p class="sub">Todavía no tienes mensajes de pedidos.</p>';}catch(e){host.textContent=e.message;}};
 window.loadMyProducts=async()=>{const host=$('myProductsList');if(!host)return;host.innerHTML='<p class="sub">Cargando...</p>';try{const d=await api('/catalog/my-products');renderMyProducts(d.products||[]);}catch(e){host.textContent=e.message;}};
 window.copyMyProductText=async id=>{const p=(window.__myProducts||[]).find(x=>x.saleId===id);if(!p)return;const txt=[p.values?.[0]||'Producto',...(p.values||[]).slice(1),p.secretText||''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(txt);showToast('Información copiada.');}catch{showToast('No se pudo copiar la información.');}};
 window.copySaleId=async id=>{try{await navigator.clipboard.writeText(id);showToast('ID de venta copiado.');}catch{showToast('No se pudo copiar el ID.');}};
-window.archiveMyProduct=async(id,archived)=>{try{await api('/catalog/archive',{saleId:id,archived:archived==='true'});await loadMyProducts();showToast(archived==='true'?'Producto archivado.':'Producto restaurado.');}catch(e){showToast(e.message);}};
+window.archiveMyProduct=async(id,archived)=>{try{await api('/catalog/archive',{saleId:id,archived:!!archived});await loadMyProducts();showToast(archived==='true'?'Producto archivado.':'Producto restaurado.');}catch(e){showToast(e.message);}};
 function onTab(tab,button){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
   $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("communityPage").hidden=true;$("catalogPage").hidden=true;$("otherPage").hidden=!['actividad','perfil'].includes(tab);
