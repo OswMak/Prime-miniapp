@@ -203,7 +203,7 @@
   text-align:center;
   margin-top:17px;
 }
-  </style>
+  .quick-launcher{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;margin:16px 0}.quick-feature{position:relative;min-height:220px;text-align:left;border:1px solid #bd7aff55;border-radius:22px;padding:20px;background:radial-gradient(circle at 90% 5%,#d34aff55,transparent 38%),linear-gradient(145deg,#421078,#160b29);color:white;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden}.quick-kicker{position:absolute;top:18px;left:20px;font-size:10px;letter-spacing:2px;color:#e3c7ff}.quick-symbol{font-size:54px;opacity:.9;margin-bottom:auto;margin-top:38px}.quick-feature strong{font-size:24px}.quick-feature small{color:#d5c3e5;margin-top:4px}.quick-arrow{position:absolute;right:18px;bottom:18px;font-size:26px}.quick-stack{display:grid;gap:10px}.quick-link{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid #b77bdf33;border-radius:17px;background:linear-gradient(110deg,#1e1030,#10091b);color:white;margin:0}.quick-link>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}.quick-link small{color:#bba9cb;font-size:11px}.quick-link>b{color:#d5a2ff}.quick-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#7828b955;font-size:20px}.reaction-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.reaction-pill{border:1px solid #a36acb55;background:#251238;color:#f7eaff;border-radius:18px;padding:6px 10px;font-size:13px;margin:0}.reaction-pill.mine{border-color:#d39cff;background:#502276}.invite-modal{position:fixed;inset:0;z-index:200;background:#05000bcc;display:grid;place-items:center;padding:18px}.invite-modal[hidden]{display:none}.invite-modal-card{width:min(430px,100%);padding:22px;border:1px solid #c18aff66;border-radius:22px;background:linear-gradient(145deg,#251039,#100719);box-shadow:0 20px 70px #000b}.invite-modal-card h2{margin:8px 0}.invite-modal-card input{width:100%;padding:13px;border-radius:12px;background:#090012;color:white;border:1px solid #9c69c455}.invite-modal-actions{display:flex;gap:8px;flex-wrap:wrap}.invite-modal-actions button{flex:1}@media(max-width:560px){.quick-launcher{grid-template-columns:1fr}.quick-feature{min-height:175px}}</style>
 </head>
 <body>
   <section class="login-screen" id="loginScreen">
@@ -260,11 +260,13 @@
         <div class="hero-note">To make the guarantees valid, take a screenshot at the time of the LTC transfer</div>
       </section>
       <div class="section-head"><h2>Quick access</h2><span>*</span></div>
-      <section class="grid">
-        <button class="action" onclick="onAction('Instruccions')"><span class="action-icon">⌁</span><strong>Instruccions</strong><small>basic knowledge about Prime</small></button>
-        <button class="action" onclick="onAction('Catalog')"><span class="action-icon">▣</span><strong>Catalog</strong><small>COINS market</small></button>
-        <button class="action" onclick="onAction('senales')"><span class="action-icon">↗</span><strong>Señales</strong><small>Ideas y análisis</small></button>
-        <button class="action" onclick="onAction('tutoriales')"><span class="action-icon">▶</span><strong>Aprender</strong><small>Guías para principiantes</small></button>
+      <section class="quick-launcher">
+        <button class="quick-feature" onclick="onAction('Catalog')"><span class="quick-kicker">DESTACADO · MARKET</span><span class="quick-symbol">▣</span><strong>Catalog</strong><small>Explora productos y oportunidades</small><span class="quick-arrow">↗</span></button>
+        <div class="quick-stack">
+          <button class="quick-link" onclick="onAction('Instruccions')"><span class="quick-icon">⌁</span><span><strong>Instruccions</strong><small>Conoce PRIME</small></span><b>↗</b></button>
+          <button class="quick-link" onclick="onAction('senales')"><span class="quick-icon">✉</span><span><strong>Señales · Pedidos</strong><small>Tu buzón privado</small></span><b>↗</b></button>
+          <button class="quick-link" onclick="onAction('tutoriales')"><span class="quick-icon">▶</span><span><strong>Aprender</strong><small>Guías y ayuda</small></span><b>↗</b></button>
+        </div>
       </section>
       <div class="section-head"><h2>Types of COINS</h2><span id="lastUpdate">Última actualización: —</span></div>
       <section class="list">
@@ -314,7 +316,7 @@
 
     <section id="otherPage" hidden>
       <div class="eyebrow">PRIME</div><h1 id="otherPageTitle">My products</h1>
-      <p class="sub">Tus compras y la información privada de cada producto.</p><div class="catalog-actions"><button class="copy-btn" onclick="showMyProductsTab('active')">Activos</button><button class="copy-btn" onclick="showMyProductsTab('archived')">Archivados</button></div><div id="myProductsList"><p class="sub">Cargando tus productos...</p></div>
+      <div id="myProductsSection"><p class="sub">Tus compras y la información privada de cada producto.</p><div class="catalog-actions"><button class="copy-btn" onclick="showMyProductsTab('active')">Activos</button><button class="copy-btn" onclick="showMyProductsTab('archived')">Archivados</button></div><div id="myProductsList"><p class="sub">Cargando tus productos...</p></div></div><div id="profileSection" hidden><p class="sub">Tu código personal para invitar nuevos usuarios a PRIME.</p><section class="panel-wallet"><div class="eyebrow">INVITE & EARN</div><h2>Tu código de invitación</h2><div id="profileInviteCode" class="catalog-crumb">Cargando código...</div><p class="sub">Por cada nuevo usuario que se registre en la app utilizando tu código, recibirás una comisión.</p><h2 id="profileInviteCommission">Comisión: — PRM</h2><p class="sub" id="profileInviteCount">Invitaciones: 0</p><div id="inviteRedeemBox"><label for="inviteCodeInput">¿Tienes un código de invitación?</label><input id="inviteCodeInput" placeholder="Introduce el código"><button class="login-submit" onclick="redeemInviteCode()">APLICAR CÓDIGO</button><p class="sub" id="inviteRedeemStatus"></p></div></section></div>
     </section>
     <section id="catalogPage" hidden>
       <div class="eyebrow">PRIME DISCOVERY</div>
@@ -363,6 +365,7 @@
       <button class="nav-btn" onclick="onTab('perfil',this)"><span>◉</span>Profile</button>
     </div>
   </nav>
+  <div id="invitePrompt" class="invite-modal" hidden><section class="invite-modal-card"><div class="eyebrow">PRIME · INVITACIONES</div><h2>¿Tienes código de invitación?</h2><p class="sub">Puedes recibir una comisión por utilizar el código de una persona que te invitó.</p><input id="invitePromptCode" placeholder="Código de invitación"><div class="invite-modal-actions"><button class="login-submit" onclick="submitInvitePrompt()">USAR CÓDIGO</button><button class="copy-btn" onclick="closeInvitePrompt()">Ahora no</button></div><p class="sub" id="invitePromptStatus"></p></section></div>
   <div id="toast" class="toast">Botón de ejemplo: conecta aquí tu función.</div>
 
   <script>
@@ -389,7 +392,7 @@ async function verifySavedSession(){
 }
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();loginError.textContent="";loginButton.disabled=true;loginButton.textContent="VERIFICANDO...";
-  try{const result=await api("/login",{username:$("username").value.trim(),password:$("password").value});sessionStorage.setItem("prime_session",result.token);$("password").value="";showApp();}
+  try{const result=await api("/login",{username:$("username").value.trim(),password:$("password").value});sessionStorage.setItem("prime_session",result.token);$("password").value="";showApp();loadInviteProfile(true);}
   catch(error){loginError.textContent=error.message;}
   finally{loginButton.disabled=false;loginButton.textContent="ENTRAR A PRIME";}
 });
@@ -405,7 +408,7 @@ function onAction(action){
 }
 function backHome(){$("communityPage").hidden=true;$("catalogPage").hidden=true;$("homePage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 function dateLabel(value){if(!value)return "—";const raw=String(value);const d=new Date(raw.includes("T")?raw:raw.replace(" ","T")+"Z");return isNaN(d)?value:d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"});}
-async function loadCommunity(){try{const d=await api("/content");$("pinnedBoard").textContent=d.pinned||"Aún no hay información anclada."; $("forumBoard").innerHTML=d.posts.length?d.posts.map(x=>`<article class="board-card">${esc(x.content)}<small class="board-date">Publicado: ${esc(dateLabel(x.created_at))}</small></article>`).join(""):'<p class="sub">Todavía no hay publicaciones.</p>';$("lastUpdate").textContent="Última actualización: "+(d.lastUpdated?dateLabel(d.lastUpdated):"Sin actualizar");}catch(e){$("pinnedBoard").textContent=e.message;}}
+async function loadCommunity(){try{const d=await api("/content");$("pinnedBoard").textContent=d.pinned||"Aún no hay información anclada.";$("forumBoard").innerHTML=d.posts.length?d.posts.map(x=>`<article class="board-card"><div>${esc(x.content)}</div><small class="board-date">Publicado: ${esc(dateLabel(x.created_at))}</small><div class="reaction-row">${(x.reactions||[]).map(r=>`<button class="reaction-pill ${r.mine?'mine':''}" onclick="toggleForumReaction('${esc(x.id)}','${r.emoji}')">${r.emoji} ${r.count}</button>`).join('')}${['👍','❤️','😂','🔥','👏','🎉'].filter(e=>!(x.reactions||[]).some(r=>r.emoji===e)).map(e=>`<button class="reaction-pill" onclick="toggleForumReaction('${esc(x.id)}','${e}')">${e}</button>`).join('')}</div></article>`).join(""):'<p class="sub">Todavía no hay publicaciones.</p>';$ ("lastUpdate").textContent="Última actualización: "+(d.lastUpdated?dateLabel(d.lastUpdated):"Sin actualizar");}catch(e){$("pinnedBoard").textContent=e.message;}}
 async function loadSupport(){try{const d=await api("/support/messages");renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;}}
 function renderSupport(d){$("supportMessages").innerHTML=d.messages.length?d.messages.map(m=>`<div class="chat-msg ${m.sender==="user"?"user":"admin"}">${esc(m.body)}<small>${m.sender==="user"?"Tú":"Administración"} · ${esc(dateLabel(m.created_at))}</small></div>`).join(""):'<p class="sub">Aún no hay mensajes. Escribe tu primera consulta.</p>';$("supportLimit").textContent=d.remaining+" de 2 mensajes disponibles";$("supportInput").disabled=d.remaining<=0;$("supportSend").disabled=d.remaining<=0;$("supportSend").style.opacity=d.remaining<=0?".45":"1";$("supportStatus").textContent=d.remaining<=0?"Límite alcanzado. Espera la respuesta de administración.":"Puedes enviar "+d.remaining+" mensaje(s) más antes de recibir respuesta.";$("supportMessages").scrollTop=$("supportMessages").scrollHeight;}
 async function sendSupportMessage(){const input=$("supportInput"),message=input.value.trim();if(!message)return;$("supportSend").disabled=true;try{const d=await api("/support/send",{message});input.value="";renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;await loadSupport();}finally{$("supportSend").disabled=false;}}
@@ -456,12 +459,14 @@ window.loadMyProducts=async()=>{const host=$('myProductsList');if(!host)return;h
 window.copyMyProductText=async id=>{const p=(window.__myProducts||[]).find(x=>x.saleId===id);if(!p)return;const txt=[p.values?.[0]||'Producto',...(p.values||[]).slice(1),p.secretText||''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(txt);showToast('Información copiada.');}catch{showToast('No se pudo copiar la información.');}};
 window.copySaleId=async id=>{try{await navigator.clipboard.writeText(id);showToast('ID de venta copiado.');}catch{showToast('No se pudo copiar el ID.');}};
 window.archiveMyProduct=async(id,archived)=>{try{await api('/catalog/archive',{saleId:id,archived:!!archived});await loadMyProducts();showToast(archived==='true'?'Producto archivado.':'Producto restaurado.');}catch(e){showToast(e.message);}};
+window.toggleForumReaction=async(postId,emoji)=>{try{await api('/forum/react',{postId,emoji});await loadCommunity();}catch(e){showToast(e.message);}};
+let inviteProfileData=null;window.loadInviteProfile=async(showPrompt)=>{try{const d=await api('/invite/profile');inviteProfileData=d;$('profileInviteCode').textContent=d.code||'—';$('profileInviteCommission').textContent='Comisión: '+fmt(d.commissionPrm)+' PRM';$('profileInviteCount').textContent='Invitaciones registradas: '+d.invites;$('inviteRedeemBox').hidden=d.used;if(d.popupMessage)alert(d.popupMessage);if(showPrompt&&d.promptInvite&&!d.used){$('invitePrompt').hidden=false;}}catch(e){if($('profileInviteCode'))$('profileInviteCode').textContent=e.message;}};window.closeInvitePrompt=()=>$('invitePrompt').hidden=true;window.submitInvitePrompt=async()=>{const code=$('invitePromptCode').value.trim();if(!code)return;$('invitePromptStatus').textContent='Validando...';try{const d=await api('/invite/redeem',{code});$('invitePromptStatus').textContent='Código aplicado. El invitador recibió '+fmt(d.commissionPrm)+' PRM.';$('invitePrompt').hidden=true;await loadInviteProfile(false);}catch(e){$('invitePromptStatus').textContent=e.message;}};window.redeemInviteCode=async()=>{const code=$('inviteCodeInput').value.trim();$('inviteRedeemStatus').textContent='Validando...';try{const d=await api('/invite/redeem',{code});$('inviteRedeemStatus').textContent='Código aplicado correctamente.';$('inviteRedeemBox').hidden=true;showToast('Código de invitación aplicado.');await loadInviteProfile(false);}catch(e){$('inviteRedeemStatus').textContent=e.message;}};
 function onTab(tab,button){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
   $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("communityPage").hidden=true;$("catalogPage").hidden=true;$("otherPage").hidden=!['actividad','perfil'].includes(tab);
   if(tab==='mercado')loadWallet();
-  if(tab==='actividad'){$("otherPageTitle").textContent="My products";loadMyProducts();}
-  if(tab==='perfil')$("otherPageTitle").textContent="Perfil";
+  if(tab==='actividad'){$("otherPageTitle").textContent="My products";$('myProductsSection').hidden=false;$('profileSection').hidden=true;loadMyProducts();}
+  if(tab==='perfil'){$("otherPageTitle").textContent="Perfil";$('myProductsSection').hidden=true;$('profileSection').hidden=false;loadInviteProfile(false);}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove("show"),2400);}
