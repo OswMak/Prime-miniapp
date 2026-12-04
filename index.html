@@ -112,6 +112,25 @@
     .chat-msg small{display:block;color:#c5b2d7;font-size:9px;margin-top:6px}
     .chat-compose{display:grid;gap:9px}.chat-compose textarea{width:100%;min-height:90px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#090012;color:white;font:inherit;font-size:13px;resize:vertical}
     .chat-status{font-size:11px;color:var(--muted);margin-top:8px}
+    .catalog-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}
+    .catalog-progress{display:flex;gap:5px;flex-wrap:wrap}
+    .catalog-dot{height:5px;min-width:18px;flex:1;border-radius:20px;background:#342044;transition:background .2s}
+    .catalog-dot.done{background:linear-gradient(90deg,var(--purple),var(--magenta))}
+    .catalog-step{padding:16px;margin:13px 0;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#1b0d2a,#100819);animation:catalogIn .22s ease both}
+    @keyframes catalogIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .catalog-step-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+    .catalog-step-number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:12px;background:#792bba33;color:#e6c5ff;font-weight:900}
+    .catalog-step h2{margin:0 0 4px;font-size:14px}.catalog-step p{margin:0;color:var(--muted);font-size:11px}
+    .catalog-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .catalog-option{margin:0;min-height:46px;text-align:left;padding:11px 12px;border:1px solid #ffffff18;border-radius:12px;background:#0d0715;color:#e9def4;font-size:12px;font-weight:650;transition:.15s}
+    .catalog-option:after{content:'↗';float:right;color:#9275ad}.catalog-option.selected{border-color:#bd70ff;background:linear-gradient(110deg,#6523a866,#9b39b833);box-shadow:0 0 0 1px #bd70ff33}
+    .catalog-option.selected:after{content:'✓';color:#e9c8ff}
+    .catalog-locked{opacity:.45;filter:saturate(.5)}
+    .catalog-actions{display:flex;gap:9px;margin:17px 0}.catalog-actions button{flex:1;margin:0}
+    .catalog-result{padding:16px;border:1px solid #a34dff66;border-radius:17px;background:linear-gradient(135deg,#351254,#140a20);margin-top:16px}
+    .catalog-result strong{display:block;margin-bottom:8px}.catalog-crumbs{display:flex;flex-wrap:wrap;gap:6px}.catalog-crumb{padding:6px 9px;border-radius:30px;background:#ffffff12;font-size:10px;color:#ead7ff}
+    .catalog-table-wrap{overflow:auto;margin-top:14px;border:1px solid #ffffff18;border-radius:14px}.catalog-table{width:100%;border-collapse:collapse;min-width:520px;font-size:11px}.catalog-table th{background:#28113d;color:#e9d6ff;text-align:left;padding:12px;white-space:nowrap}.catalog-table td{padding:12px;border-top:1px solid #ffffff12;color:#eee4f8;vertical-align:top;min-width:110px}.catalog-table tr:nth-child(even) td{background:#ffffff06}.catalog-empty{padding:18px;border:1px dashed #ffffff30;border-radius:13px;color:var(--muted);font-size:12px}
+    @media(max-width:380px){.catalog-options{grid-template-columns:1fr}}
 
 
 .login-screen {
@@ -297,6 +316,18 @@
       <div class="eyebrow">PRIME</div><h1 id="otherPageTitle">Actividad</h1>
       <p class="sub">Este apartado estará disponible próximamente.</p>
     </section>
+    <section id="catalogPage" hidden>
+      <div class="eyebrow">PRIME DISCOVERY</div>
+      <h1>Find what you need.</h1>
+      <p class="sub">Personaliza tu búsqueda paso a paso. Cada elección abre el siguiente filtro.</p>
+      <div class="catalog-top"><span class="eyebrow" id="catalogCounter">PREPARANDO CATÁLOGO</span><span class="sub" id="catalogProgressText"></span></div>
+      <div class="catalog-progress" id="catalogProgress"></div>
+      <div id="catalogSteps"><div class="catalog-step"><p>Cargando filtros...</p></div></div>
+      <div class="catalog-actions"><button class="copy-btn" type="button" onclick="resetCatalog()">↺ Reiniciar</button><button class="login-submit" id="catalogSearch" type="button" onclick="searchCatalog()" disabled>BUSCAR →</button></div>
+      <div id="catalogResult" class="catalog-result" hidden></div>
+      <button class="copy-btn" type="button" onclick="backHome()">← Volver al inicio</button>
+    </section>
+
     <section id="communityPage" hidden>
       <div class="eyebrow" id="communityEyebrow">PRIME COMMUNITY</div>
       <h1 id="communityTitle">Instrucciones</h1>
@@ -362,7 +393,8 @@ loginForm.addEventListener("submit",async event=>{
   finally{loginButton.disabled=false;loginButton.textContent="ENTRAR A PRIME";}
 });
 function onAction(action){
-  $("homePage").hidden=true;$("walletPage").hidden=true;$("otherPage").hidden=true;$("communityPage").hidden=false;
+  $("homePage").hidden=true;$("walletPage").hidden=true;$("otherPage").hidden=true;$("communityPage").hidden=action==="Catalog";$("catalogPage").hidden=action!=="Catalog";
+  if(action==="Catalog"){loadCatalog();window.scrollTo({top:0,behavior:"smooth"});return;}
   $("boardsView").hidden=action!=="Instruccions";$("supportView").hidden=action!=="tutoriales";
   $("communityTitle").textContent=action==="tutoriales"?"Aprender":"Instrucciones";
   $("communitySubtitle").textContent=action==="tutoriales"?"Envía tus dudas directamente al equipo administrativo.":"Avisos, indicaciones y publicaciones oficiales de PRIME.";
@@ -370,16 +402,54 @@ function onAction(action){
   if(action==="tutoriales")loadSupport();else loadCommunity();
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function backHome(){$("communityPage").hidden=true;$("homePage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function backHome(){$("communityPage").hidden=true;$("catalogPage").hidden=true;$("homePage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 function dateLabel(value){if(!value)return "—";const raw=String(value);const d=new Date(raw.includes("T")?raw:raw.replace(" ","T")+"Z");return isNaN(d)?value:d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"});}
 async function loadCommunity(){try{const d=await api("/content");$("pinnedBoard").textContent=d.pinned||"Aún no hay información anclada."; $("forumBoard").innerHTML=d.posts.length?d.posts.map(x=>`<article class="board-card">${esc(x.content)}<small class="board-date">Publicado: ${esc(dateLabel(x.created_at))}</small></article>`).join(""):'<p class="sub">Todavía no hay publicaciones.</p>';$("lastUpdate").textContent="Última actualización: "+(d.lastUpdated?dateLabel(d.lastUpdated):"Sin actualizar");}catch(e){$("pinnedBoard").textContent=e.message;}}
 async function loadSupport(){try{const d=await api("/support/messages");renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;}}
 function renderSupport(d){$("supportMessages").innerHTML=d.messages.length?d.messages.map(m=>`<div class="chat-msg ${m.sender==="user"?"user":"admin"}">${esc(m.body)}<small>${m.sender==="user"?"Tú":"Administración"} · ${esc(dateLabel(m.created_at))}</small></div>`).join(""):'<p class="sub">Aún no hay mensajes. Escribe tu primera consulta.</p>';$("supportLimit").textContent=d.remaining+" de 2 mensajes disponibles";$("supportInput").disabled=d.remaining<=0;$("supportSend").disabled=d.remaining<=0;$("supportSend").style.opacity=d.remaining<=0?".45":"1";$("supportStatus").textContent=d.remaining<=0?"Límite alcanzado. Espera la respuesta de administración.":"Puedes enviar "+d.remaining+" mensaje(s) más antes de recibir respuesta.";$("supportMessages").scrollTop=$("supportMessages").scrollHeight;}
 async function sendSupportMessage(){const input=$("supportInput"),message=input.value.trim();if(!message)return;$("supportSend").disabled=true;try{const d=await api("/support/send",{message});input.value="";renderSupport(d);}catch(e){$("supportStatus").textContent=e.message;await loadSupport();}finally{$("supportSend").disabled=false;}}
 
+let catalogConfig=[],catalogSelections=[],catalogColumns=[],catalogResults=[];
+async function loadCatalog(){
+  $("catalogSteps").innerHTML='<div class="catalog-step"><p>Cargando filtros...</p></div>';
+  try{const d=await api("/catalog");catalogConfig=Array.isArray(d.config)?d.config:[];catalogColumns=Array.isArray(d.columns)?d.columns:[];catalogResults=Array.isArray(d.results)?d.results:[];catalogSelections=Array(catalogConfig.length).fill("");renderCatalog();}
+  catch(e){$("catalogSteps").innerHTML='<div class="catalog-step">'+esc(e.message)+'</div>';}
+}
+function renderCatalog(){
+  const host=$("catalogSteps"),progress=$("catalogProgress"),done=catalogSelections.filter(Boolean).length;
+  $("catalogCounter").textContent=catalogConfig.length?`${catalogConfig.length} FILTRO${catalogConfig.length===1?'':'S'}`:"CATÁLOGO SIN CONFIGURAR";
+  $("catalogProgressText").textContent=catalogConfig.length?`${done}/${catalogConfig.length} completados · puedes buscar desde cualquier paso`:"";
+  progress.innerHTML=catalogConfig.map((x,i)=>`<span class="catalog-dot ${catalogSelections[i]?'done':''}"></span>`).join("");
+  if(!catalogConfig.length){host.innerHTML='<div class="catalog-step"><strong>Próximamente</strong><p>El catálogo aún no tiene filtros. Vuelve más tarde.</p></div>';$("catalogSearch").disabled=true;return;}
+  let html="";
+  for(let i=0;i<catalogConfig.length;i++){
+    if(i>0&&!catalogSelections[i-1])break;
+    const step=catalogConfig[i],selected=catalogSelections[i];
+    html+=`<section class="catalog-step"><div class="catalog-step-head"><span class="catalog-step-number">${String(i+1).padStart(2,'0')}</span><div><h2>${esc(step.title||`Filtro ${i+1}`)}</h2><p>${esc(step.subtitle||'Selecciona una opción para continuar')}</p></div></div><div class="catalog-options">${(step.options||[]).map((opt,j)=>`<button type="button" class="catalog-option ${selected===opt?'selected':''}" onclick="selectCatalogOption(${i},${j})">${esc(opt)}</button>`).join("")||'<p class="sub">Este filtro todavía no tiene opciones.</p>'}</div></section>`;
+  }
+  host.innerHTML=html;
+  $("catalogSearch").disabled=done===0;
+  $("catalogResult").hidden=true;
+}
+window.selectCatalogOption=(stepIndex,optionIndex)=>{const option=catalogConfig[stepIndex]?.options?.[optionIndex];if(!option)return;catalogSelections[stepIndex]=option;for(let i=stepIndex+1;i<catalogSelections.length;i++)catalogSelections[i]="";renderCatalog();};
+window.resetCatalog=()=>{catalogSelections=Array(catalogConfig.length).fill("");$("catalogResult").hidden=true;renderCatalog();};
+window.searchCatalog=()=>{
+  const selectedCount=catalogSelections.findIndex(x=>!x);const depth=selectedCount===-1?catalogSelections.length:selectedCount;
+  if(depth===0)return;
+  const chosen=catalogSelections.slice(0,depth);
+  const rows=catalogResults.filter(row=>chosen.every((value,i)=>!row.matches?.[i]||row.matches[i]===value));
+  const result=$("catalogResult");
+  const crumbs=chosen.map((x,i)=>`<span class="catalog-crumb">${esc(catalogConfig[i]?.title||`Filtro ${i+1}`)}: ${esc(x)}</span>`).join("");
+  const cols=catalogColumns.length?catalogColumns:["Nombre","Descripción","Precio","Estado","Información adicional"];
+  const head=cols.map(c=>`<th>${esc(c)}</th>`).join("");
+  const body=rows.map(row=>`<tr>${cols.map((_,i)=>`<td>${esc(row.values?.[i]||"—")}</td>`).join("")}</tr>`).join("");
+  result.innerHTML=`<strong>Resultados de búsqueda</strong><p class="sub">Coincidencias para los filtros seleccionados (${depth} de ${catalogConfig.length}). Los pasos posteriores quedan abiertos.</p><div class="catalog-crumbs">${crumbs}</div>${rows.length?`<div class="catalog-table-wrap"><table class="catalog-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`:'<div class="catalog-empty">No hay resultados registrados para esta combinación. Prueba con otra selección o vuelve más tarde.</div>'}`;
+  result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+
 function onTab(tab,button){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");
-  $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("communityPage").hidden=true;$("otherPage").hidden=!['actividad','perfil'].includes(tab);
+  $("homePage").hidden=tab!=="inicio";$("walletPage").hidden=tab!=="mercado";$("communityPage").hidden=true;$("catalogPage").hidden=true;$("otherPage").hidden=!['actividad','perfil'].includes(tab);
   if(tab==='mercado')loadWallet();
   if(tab==='actividad')$("otherPageTitle").textContent="Actividad";
   if(tab==='perfil')$("otherPageTitle").textContent="Perfil";
